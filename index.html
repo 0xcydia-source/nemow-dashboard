@@ -8244,7 +8244,6 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
 (function (global) {
   'use strict';
 
-  var STORE = 'nemow.salary.month.v1';
   var LANG = 'nemow.salary.month.lang.v1';
 
   function el(tag, cls, text) {
@@ -8268,74 +8267,76 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
       return v === null || v === undefined ? fallback : v;
     } catch (e) { return fallback; }
   }
-  function writeJson(key, value) {
-    try { global.localStorage.setItem(key, JSON.stringify(value)); return true; }
-    catch (e) { return false; }
+
+  /* Edits are stored per month inside the ONE payroll store the app already syncs
+     (`nemow.payroll.override.v1`, carried by PayrollSync to the private file). The
+     key is month-prefixed, so November's edits can never overwrite an October claim
+     — the claim tab only ever looks up a bare rider id.
+
+     The field names are the ones `PayrollClaim.setOverride` already accepts
+     (extra, deduction, allowance, salary, orders, note), so a month edit travels
+     through exactly the same merge/write path as a claim edit. */
+  function keyFor(month, riderId) { return String(month) + ':' + String(riderId); }
+
+  function editsFor(month) {
+    var out = {};
+    if (!global.PayrollClaim || !global.PayrollClaim.readStore) return out;
+    var store = global.PayrollClaim.readStore();
+    var prefix = String(month) + ':';
+    Object.keys(store || {}).forEach(function (k) {
+      if (k.indexOf(prefix) !== 0) return;
+      out[k.slice(prefix.length)] = store[k];
+    });
+    return out;
   }
 
-  /* Edits are keyed by month then rider, so November, December and October's
-     claims never overwrite each other. */
-  function allEdits() { return readJson(STORE, {}); }
-  function editsFor(month) {
-    var all = allEdits();
-    return (all[month] && typeof all[month] === 'object') ? all[month] : {};
-  }
   function setEdit(month, riderId, patch) {
-    var all = allEdits();
-    var block = (all[month] && typeof all[month] === 'object') ? all[month] : {};
-    var key = String(riderId);
-    var rec = Object.assign({}, block[key] || {});
+    if (!global.PayrollClaim || !global.PayrollClaim.setOverride) return editsFor(month);
+    var key = keyFor(month, riderId);
+    var clean = {};
     Object.keys(patch || {}).forEach(function (k) {
       var v = patch[k];
-      if (v === null || v === undefined || v === '') delete rec[k];
-      else if (k === 'note') rec[k] = String(v);
-      else rec[k] = Math.round(Number(v) * 100) / 100;
+      if (v === null || v === undefined || v === '') clean[k] = null;
+      else clean[k] = v;
     });
-    var numeric = Object.keys(rec).filter(function (k) {
-      return k !== 'note' && k !== 'at' && rec[k] !== undefined;
+    var existing = (global.PayrollClaim.overrideFor ? global.PayrollClaim.overrideFor(key) : null) || {};
+    var merged = {};
+    ['salary', 'basic', 'extra', 'allowance', 'deduction', 'housing', 'other',
+     'note', 'orders', 'advance', 'wallet'].forEach(function (k) {
+      if (existing[k] !== undefined && existing[k] !== null) merged[k] = existing[k];
     });
-    if (!numeric.length && !rec.note) delete block[key];
-    else { rec.at = new Date().toISOString().slice(0, 10); block[key] = rec; }
-    all[month] = block;
-    writeJson(STORE, all);
-    return block;
-  }
-  /* Merge in a block that came from the shared file (PayrollSync). */
-  function applyBlock(month, block) {
-    var all = allEdits();
-    all[month] = Object.assign({}, all[month] || {}, block || {});
-    writeJson(STORE, all);
+    Object.keys(clean).forEach(function (k) {
+      if (clean[k] === null) delete merged[k];
+      else merged[k] = clean[k];
+    });
+    if (Object.keys(merged).length) {
+      global.PayrollClaim.setOverride(key, merged);
+    } else {
+      /* Nothing left: drop the record, so an untouched row has no edit at all. */
+      var store = global.PayrollClaim.readStore();
+      delete store[key];
+      global.PayrollClaim.applyStore(store);
+    }
     return editsFor(month);
   }
-  function clearMonth(month) {
-    var all = allEdits();
-    delete all[month];
-    writeJson(STORE, all);
-  }
-  function migrateFromClaimStore(month) {
-    /* October's edits live in the claim store. Carry them once, so the owner does
-       not lose a figure he typed in that tab when he opens this one. */
-    if (!global.PayrollClaim || !global.PayrollClaim.readStore) return editsFor(month);
-    var block = editsFor(month);
-    if (Object.keys(block).length) return block;
-    var store = global.PayrollClaim.readStore();
-    if (!store || !Object.keys(store).length) return block;
-    /* Only the claim store of the SAME month may move; the month is the payload's
-       own label, so this runs only when the claim payload is that month. */
-    var claim = document.getElementById('payrollData');
-    var claimMonth = '';
-    try { claimMonth = JSON.parse(claim.textContent).month || ''; } catch (e) { claimMonth = ''; }
-    if (claimMonth !== month) return block;
-    Object.keys(store).forEach(function (rid) {
-      var r = store[rid] || {};
-      var patch = {};
-      if (r.deduction !== undefined) patch.deduction = r.deduction;
-      if (r.note) patch.note = r.note;
-      if (Object.keys(patch).length) block[rid] = Object.assign({}, patch, { at: r.at || '' });
+
+  /* Merge a block that came back from the shared file. */
+  function applyBlock(month, block) {
+    Object.keys(block || {}).forEach(function (rid) {
+      setEdit(month, rid, block[rid]);
     });
-    allEdits()[month] = block;
-    writeJson(STORE, allEdits());
-    return block;
+    return editsFor(month);
+  }
+
+  function clearMonth(month) {
+    if (!global.PayrollClaim || !global.PayrollClaim.readStore) return;
+    var store = global.PayrollClaim.readStore();
+    var prefix = String(month) + ':';
+    var keep = {};
+    Object.keys(store || {}).forEach(function (k) {
+      if (k.indexOf(prefix) !== 0) keep[k] = store[k];
+    });
+    global.PayrollClaim.applyStore(keep);
   }
 
   /* ---------- the resolved row: the ONLY place a figure is decided ---------- */
@@ -8483,7 +8484,6 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
   function mount(root, payload) {
     if (!root || !payload || !payload.riders) return;
     var month = payload.month || '';
-    migrateFromClaimStore(month);
 
     var card = el('div', 'hr-card pc-card pc-month');
     var h3 = el('h3');
@@ -8768,7 +8768,7 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
   global.SalaryMonthUI = {
     mount: mount, resolve: resolve, editsFor: editsFor, setEdit: setEdit,
     applyBlock: applyBlock, clearMonth: clearMonth, printRows: printRows,
-    STORE: STORE
+    keyFor: keyFor
   };
 }(window));
 </script><script id="payrollData" type="application/json">{
