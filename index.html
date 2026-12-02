@@ -19262,7 +19262,17 @@ window.NemowTrendPatterns = (() => {
 </script>
 <style id="compactNavFallback">body.compact-nav #navGroups,body.compact-nav #directTabs,body.compact-nav #navigationToggle{display:none!important}</style>
 <style id="compactNavPeriodOnly">#ncpFrom,#ncpTo,#ncpApply,#ncpPeriodBar>label{display:none!important}</style>
-<style id="dashboardDensityStyle">
+<script id="deferredShiftLoader">(()=>{
+const source=document.getElementById('shiftPlanData'),view=document.getElementById('shiftwork');
+if(!source||!view||!source.dataset.url)return;
+let pending,loaded=false;
+function open(){if(loaded||pending||!view.classList.contains('active')||document.body.classList.contains('pin-locked'))return;
+const host=document.getElementById('spTop');if(host)host.textContent='جارٍ تحميل بيانات الورديات…';
+pending=fetch(source.dataset.url).then(r=>{if(!r.ok)throw Error(r.status);return r.text();}).then(text=>{
+JSON.parse(text);source.textContent=text;if(host)host.replaceChildren();window.ShiftPlan.refresh();loaded=true;
+}).catch(()=>{if(host){const retry=document.createElement('button');retry.type='button';retry.textContent='تعذر تحميل الورديات؛ أعد المحاولة';retry.onclick=open;host.replaceChildren(retry);}}).finally(()=>{pending=null;});}
+const observer=new MutationObserver(open);for(const el of [view,document.body])observer.observe(el,{attributes:true,attributeFilter:['class']});open();
+})();</script><style id="dashboardDensityStyle">
 /* Supplemental Today layout. Load after decision_layout.css and frontend_today.css.
    Only the command centre is affected; no data or control is hidden. */
 @media (min-width: 720px) {
@@ -19919,14 +19929,158 @@ window.NemowTrendPatterns = (() => {
 })();
 
 </script>
-<script id="deferredShiftLoader">(()=>{
-const source=document.getElementById('shiftPlanData'),view=document.getElementById('shiftwork');
-if(!source||!view||!source.dataset.url)return;
-let pending,loaded=false;
-function open(){if(loaded||pending||!view.classList.contains('active')||document.body.classList.contains('pin-locked'))return;
-const host=document.getElementById('spTop');if(host)host.textContent='جارٍ تحميل بيانات الورديات…';
-pending=fetch(source.dataset.url).then(r=>{if(!r.ok)throw Error(r.status);return r.text();}).then(text=>{
-JSON.parse(text);source.textContent=text;if(host)host.replaceChildren();window.ShiftPlan.refresh();loaded=true;
-}).catch(()=>{if(host){const retry=document.createElement('button');retry.type='button';retry.textContent='تعذر تحميل الورديات؛ أعد المحاولة';retry.onclick=open;host.replaceChildren(retry);}}).finally(()=>{pending=null;});}
-const observer=new MutationObserver(open);for(const el of [view,document.body])observer.observe(el,{attributes:true,attributeFilter:['class']});open();
-})();</script></body></html>
+<style id="workspaceDeskStyle">
+/* Operations desk: navigation rail, bounded canvas and paired research sheets. */
+body.nemow-frontend {background:#e6ecee!important;color:#182d39}
+body.nemow-frontend > main {max-width:1440px!important;margin-inline:auto!important;padding:0!important}
+.nfs {--nfs-paper:#f1f4f4;--nfs-rail:#132d3a;--nfs-mint:#c3e9df;font-variant-numeric:tabular-nums}
+.nfs .nfs__main {min-width:0;max-width:100%;background:var(--nfs-paper)}
+.nfs .nfs__header {border-block-start:3px solid #078477!important}
+.nfs .nfs__title {border-inline-start:3px solid #078477;padding-inline-start:10px}
+.nfs .view.active {min-width:0}
+.nfs .view :is(.panel,.trendcard,.today-analysis,.today-queue,.occ-more,.profile){border-radius:5px!important;border-color:#cad5d8!important;box-shadow:none!important}
+.nfs .view .panel {margin-block:6px!important;padding:12px!important}
+.nfs .view .view-explainer {background:#e4efee!important;border-inline-start:4px solid #16756e!important}
+.nfs .desk-month {min-width:0;align-self:start;background:white;border-block-start:3px solid #28766f}
+.nfs .desk-support{grid-column:1/-1;margin:0;background:white;border:1px solid #c3d1d4;border-radius:4px}.nfs .desk-support>summary{cursor:pointer;padding:12px;font-weight:700;min-height:44px;box-sizing:border-box}.nfs .desk-month{overflow-x:auto}.nfs .desk-month > .panel{margin:0!important;border-radius:0!important}
+.nfs .desk-month > details {border-top:0}
+.nfs .desk-pager{display:flex;align-items:center;justify-content:center;gap:16px;padding:6px;background:#e2ebeb;border-block:1px solid #c3d1d4}
+.nfs .desk-pager button{min-height:40px;padding-inline:16px;border:1px solid #9caeb5;border-radius:4px;background:#fff;color:#173542;cursor:pointer}
+.nfs .desk-pager button:disabled{opacity:.5;cursor:default}.nfs .desk-pager output{direction:ltr;font-weight:700}
+.nfs [data-desk-off]{display:none!important}
+@media(min-width:1000px){
+ .nfs .nfs__nav{display:flex!important;flex-wrap:wrap;align-items:center;gap:8px;border-radius:0!important;padding:4px 12px!important}
+ .nfs .nfs__subnav{margin-inline-start:auto;border:0;background:none;padding:0}
+ .nfs .view.active{padding-inline:clamp(8px,1vw,16px)!important}
+ .nfs #months.active,.nfs #notifications.active{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:10px}
+ .nfs #months>.view-explainer,.nfs #notifications>:is(h2,p){grid-column:1/-1}
+ .nfs #owner-command-center .today-workspace{display:grid!important;grid-template-columns:minmax(280px,.8fr) minmax(0,1.4fr);gap:10px;align-items:start}
+ .nfs #owner-command-center .today-mast,.nfs #owner-command-center .today-support{grid-column:1/-1}
+ .nfs #owner-command-center .today-decision{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px}
+ .nfs #owner-command-center .today-analysis{margin:0!important}
+ .nfs #owner-command-center .today-analysis-grid{grid-template-columns:minmax(0,1fr)!important}
+ .nfs #owner-command-center .today-analysis-grid .occ-top{max-height:240px;overflow:auto}
+ .nfs #owner-command-center .occ-queue [data-nq-list]{grid-template-columns:1fr}
+}
+@media(min-width:1150px){
+ .nfs #overview.active{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:8px}
+ .nfs #overview.active>*{min-width:0;grid-column:1/-1}
+ .nfs #overview.active>:is(.hq-panel,.or-hero,.or-cards,.or-grid,.or-box,.or-block,.home-legacy-metrics,.home-legacy-highlights,.home-detail-sections,.decision-secondary){grid-column:auto}
+ .nfs #owner-command-center .today-analysis-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .nfs #owner-command-center .today-analysis-grid .occ-top{max-height:none}
+}
+@media(max-width:999px){.nfs .desk-month{margin-block:8px}.nfs .nfs__nav{border-radius:0!important}.nfs .view .panel{padding:9px!important}}
+
+/* Source charts become compact comparison ledgers; retain the original labels,
+   exact IDs, metric values, target markers and expanded rider lists. */
+.nfs :is(#time,#delivery,#months) .barrow{display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(44px,1fr) minmax(46px,auto)!important;align-items:center;gap:8px!important;padding:5px 4px!important;margin:0!important;min-height:0!important;height:auto!important;border:0!important;border-bottom:1px solid #dae3e4!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.nfs :is(#time,#delivery,#months) .barrow>:is(.label,.track,.value){grid-area:auto!important;margin:0!important;min-width:0!important}
+.nfs :is(#time,#delivery,#months) .barrow .label{display:block!important;font-size:12px;line-height:1.3;overflow-wrap:anywhere}
+.nfs :is(#time,#delivery,#months) .barrow .label small{display:block;font-size:11px;line-height:1.25}
+.nfs :is(#time,#delivery,#months) .barrow .track{width:100%!important;height:7px!important}
+.nfs :is(#time,#delivery,#months) .barrow .value{font-size:13px;text-align:end;font-weight:700}
+.nfs .desk-chapter{border:1px solid #cbd6d8;border-radius:5px;background:white;margin:6px 0;min-width:0}
+.nfs .desk-chapter>summary{cursor:pointer;padding:12px 14px;min-height:44px;font-weight:700;color:#193d49;box-sizing:border-box}
+@media(min-width:840px){.nfs :is(#delivery,#time)>.grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:start}.nfs :is(#delivery,#time)>.grid>*{min-width:0}.nfs #months.active{grid-template-columns:repeat(3,minmax(0,1fr))}.nfs #months .desk-month .grid{display:block!important}}
+
+/* One shared header and two original live views, without duplicate DOM or IDs. */
+@media(min-width:1100px){
+ body.nemow-frontend .nfs .nfs__main.desk-paired{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;column-gap:8px}
+ .desk-paired>*{grid-column:1/-1;min-width:0}
+ .nfs .desk-paired>.view.active,.nfs .desk-paired>.view[data-desk-peer]{display:block!important;grid-row:var(--desk-row,auto);min-width:0;max-width:100%;overflow-x:auto;padding:6px!important;grid-column:auto;order:2}
+ .nfs .desk-paired>.view.active{order:1}
+ .nfs .desk-paired>.view~footer{order:3}
+ .nfs .desk-paired .reading-order,.nfs .view .reading-order{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:start;gap:4px}
+ .nfs .view .reading-order li{min-height:0!important;margin:0!important;padding:5px!important}
+ .nfs .desk-paired .view-explainer{margin:0!important;padding:8px!important}
+ .nfs .desk-paired .view-explainer :is(h2,p){margin:3px 0!important}
+ .nfs .desk-paired :is(#time,#delivery)>.grid{gap:4px!important}
+ .nfs .desk-paired :is(#time,#delivery) .barrow{grid-template-columns:minmax(0,1fr) minmax(25px,.35fr) auto!important;gap:3px!important}
+ .nfs .desk-paired .panel{padding:7px!important}
+ .nfs .desk-paired .trendgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(min-width:760px){
+ .nfs .nfs__header #globalPeriodPanel{display:flex!important;flex-wrap:wrap;align-items:center;gap:4px 8px}
+ .nfs .view .related-links{display:flex;flex-wrap:wrap;gap:4px}
+ .nfs #owner-command-center .occ-top-list>li{margin:0!important;min-height:0!important;padding-block:4px!important}
+ .nfs #owner-command-center .occ-top-list{row-gap:3px!important}
+}
+
+</style>
+<script id="workspaceDeskScript">
+/* Organize existing nodes in place; the period router may replace whole views. */
+(() => {
+  const root = document.querySelector('.nfs');
+  if (!root) return;
+  const pairs = [['delivery','time'], ['assessment','trends'], ['months','comparison']];
+  const wide = matchMedia('(min-width:1100px)');
+  function pairViews() {
+    const main = root.querySelector('.nfs__main');
+    const current = main?.querySelector(':scope > .view.active');
+    if (!current) return;
+    const pair = pairs.find(ids => ids.includes(current.id));
+    const peer = wide.matches && pair && document.getElementById(pair.find(id => id !== current.id));
+    for (const old of main.querySelectorAll('[data-desk-peer]')) {
+      old.removeAttribute('data-desk-peer');
+      old.setAttribute('aria-hidden', String(!old.classList.contains('active')));
+    }
+    main.classList.toggle('desk-paired', !!peer);
+    if (peer) {
+      peer.dataset.deskPeer = '';
+      peer.setAttribute('aria-hidden', 'false');
+    }
+  }
+  function organize() {
+    pairViews();
+    for (const paragraph of root.querySelectorAll('.daily-performance > p')) {
+      if ((paragraph.textContent.match(/\d{4}-\d{2}-\d{2}/g)||[]).length < 8) continue;
+      const dates = document.createElement('details'), title = document.createElement('summary');
+      title.textContent = 'تواريخ التغطية بالتفصيل'; dates.className='desk-chapter';
+      paragraph.before(dates); dates.append(title,paragraph);
+    }
+    const overview = root.querySelector('#overview');
+    const research = overview?.querySelector(':scope > .or-hero');
+    if (research) {
+      const chapter = document.createElement('details'), title = document.createElement('summary');
+      chapter.className='desk-chapter'; title.textContent='بحوث العمليات — المؤشرات والتحليل التفصيلي';
+      const sections = overview.querySelectorAll(':scope > :is(.or-hero,.or-cards,.or-grid,.or-block,.or-box)');
+      research.before(chapter); chapter.append(title,...sections);
+    }
+    for (const support of root.querySelectorAll('.today-workspace > .today-support:not([data-desk-grouped])')) {
+      const details = document.createElement('details'), summary = document.createElement('summary');
+      details.className='desk-support'; summary.textContent='أداء المناديب وصحة الأسطول — عرض التفاصيل';
+      support.dataset.deskGrouped='1'; support.before(details); details.append(summary,support);
+    }
+    for (const panel of root.querySelectorAll('#months > div.panel:not(.view-explainer)')) {
+      const evidence = panel.nextElementSibling;
+      if (!evidence?.matches('details.panel')) continue;
+      const group = document.createElement('section'); group.className = 'desk-month';
+      panel.before(group); group.append(panel, evidence);
+    }
+    for (const grid of root.querySelectorAll(':is(#assessment,#trends,#decisions) .trendgrid:not([data-desk-ready])')) {
+      const cards = [...grid.children].filter(c => c.matches('.trendcard'));
+      if (cards.length < 9) continue;
+      grid.dataset.deskReady = '1'; let page = 0;
+      const bar = document.createElement('div'); bar.className = 'desk-pager';
+      const prev = document.createElement('button'), next = document.createElement('button'), label = document.createElement('output');
+      prev.type = next.type = 'button'; prev.textContent = 'السابق'; next.textContent = 'التالي';
+      bar.append(prev,label,next); grid.before(bar);
+      function update() {
+        cards.forEach(c => c.removeAttribute('data-desk-off'));
+        const matches = cards.filter(c => getComputedStyle(c).display !== 'none');
+        page = Math.min(page, Math.max(0, Math.ceil(matches.length / 8)-1));
+        matches.forEach((c,i) => c.toggleAttribute('data-desk-off', Math.floor(i/8)!==page));
+        label.textContent = matches.length ? `${page*8+1} – ${Math.min(page*8+8,matches.length)} / ${matches.length}` : '0 / 0';
+        prev.disabled = !page; next.disabled = (page+1)*8 >= matches.length;
+      }
+      prev.onclick = () => {page--;update()}; next.onclick = () => {page++;update()};
+      new MutationObserver(()=>{page=0;update()}).observe(grid,{subtree:true,attributes:true,attributeFilter:['class','style','hidden']}); update();
+    }
+  }
+  wide.addEventListener('change', pairViews);
+  organize(); document.addEventListener('nemow-route-activated',()=>requestAnimationFrame(organize));
+  document.addEventListener('change',()=>requestAnimationFrame(organize));
+})();
+
+</script>
+</body></html>
