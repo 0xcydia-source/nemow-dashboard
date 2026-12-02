@@ -1678,6 +1678,65 @@ body.compact-nav main>header #pinLogout{min-height:44px!important}
 .pc-flags { display: flex; flex-wrap: wrap; gap: 3px; max-width: 210px; }
 .pc-flag { font-size: .68rem; border: 1px solid #b9c0c8; border-radius: 4px; padding: 1px 5px; background: #f4f5f7; color: #111; white-space: nowrap; }
 .pc-flag-net_unreconciled, .pc-flag-not_in_invoice { border-style: solid; border-color: #111; font-weight: 700; }
+
+/* ================= next-month salary sheet (estimate → invoice) =================
+   One editable table for the month that is not paid yet: orders, segment, ladder
+   pay, allowance, extra, wallet deduction and the resulting net. The wallet column
+   is the snapshot itself; a debt is shown as a negative stock figure, never merged
+   into the deduction cell. */
+.pc-month .pc-banner { border-radius: 8px; padding: 9px 12px; margin: 8px 0 4px; font-size: .84rem; border: 1px solid #d6dbe1; background: #f6fafc; color: #17354a; }
+.pc-banner-warn { border-color: #e0c58a; background: #fff9ec; color: #6a4a07; }
+.pc-banner-ok { border-color: #a9d5bb; background: #f2fbf5; color: #1d5c3a; }
+.pc-banner strong { font-weight: 700; }
+.pc-month .pc-mtable { font-size: .82rem; }
+.pc-month .pc-mtable thead th { position: sticky; top: 0; z-index: 2; }
+.pc-month .pc-mtable td.pc-name { min-width: 150px; }
+.pc-mname { display: block; font-weight: 600; color: #111; }
+.pc-tag { display: inline-block; margin-top: 2px; font-size: .68rem; padding: 1px 6px; border-radius: 999px; background: #eef2f6; color: #47566a; }
+.pc-tag-warn { background: #fff3d9; color: #7a5208; }
+.pc-month .pc-mtable td.pc-id, .pc-month .pc-mtable td.pc-seg { color: #3d4b5c; font-variant-numeric: tabular-nums; }
+.pc-month .pc-mtable td.pc-ladder { font-variant-numeric: tabular-nums; direction: ltr; text-align: left; font-family: ui-monospace, Menlo, monospace; }
+.pc-month .pc-mtable td.pc-extra input { border-inline-start: 3px solid #2f8f61 !important; }
+.pc-month .pc-mtable td.pc-ded input { border-inline-start: 3px solid #b4443f !important; }
+.pc-month .pc-mtable td.pc-net { font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; text-align: left; font-family: ui-monospace, Menlo, monospace; background: #f7fbfd; }
+.pc-month .pc-mtable td.pc-wallet { color: #47566a; font-variant-numeric: tabular-nums; direction: ltr; text-align: left; font-family: ui-monospace, Menlo, monospace; }
+.pc-month .pc-mtable td.pc-wallet.pc-debt { color: #9a1b2e; }
+.pc-month .ps-inline.pc-note { width: 100%; min-width: 110px; font-size: .78rem; }
+.pc-month .ps-grid td.pc-ded .ps-inline, .pc-month .ps-grid td.pc-extra .ps-inline { width: 92px; }
+.pc-month .pc-notecell { padding: 3px 6px !important; }
+.pc-chip-v { display: block; font-size: 1rem; font-variant-numeric: tabular-nums; }
+.pc-chip-n { display: block; font-size: .7rem; color: #5b6472; margin-top: 2px; }
+.pc-chip-red { border-color: #e3b4b4; background: #fff7f7; }
+.pc-chip-good { border-color: #b7dcc6; background: #f4fbf6; }
+
+/* The month sheet keeps the driver + net + edit cells reachable on a small screen:
+   the table scrolls inside its own box instead of pushing the page sideways,
+   and the sticky first column keeps the rider name in view. */
+.pc-month .ps-tablewrap { overflow-x: auto; }
+.pc-month .pc-mtable td.pc-name { position: sticky; inset-inline-start: 0; background: #fff; z-index: 1; box-shadow: 1px 0 0 #eef0f3; }
+.pc-month .pc-mtable td.pc-net, .pc-month .pc-mtable td.pc-wallet,
+.pc-month .pc-mtable td.pc-ladder { white-space: nowrap; }
+@media (max-width: 720px) {
+  .pc-month .ps-grid { font-size: .78rem; }
+  .pc-month .ps-grid thead th, .pc-month .ps-grid tbody td { padding: 6px 7px; }
+  .pc-month .ps-inline { width: 74px; }
+  .pc-totals .pc-chip { min-width: 96px; padding: 5px 8px; }
+}
+
+/* A flowing salary sheet: width of A4, as many pages as the rows need, header
+   repeated on each page and no fixed-height clipping. */
+@media print {
+  .pc-page.pc-flow {
+    width: 210mm; min-height: 0; height: auto; overflow: visible;
+    page-break-after: auto; break-after: auto; box-shadow: none;
+    padding: 8mm 10mm;
+  }
+  .pc-page.pc-flow .pc-inner { display: block; }
+  .pc-page.pc-flow .pc-table thead { display: table-header-group; }
+  .pc-page.pc-flow .pc-table tr { page-break-inside: avoid; break-inside: avoid; }
+  .pc-page.pc-flow .pc-foot { margin-top: 4mm; }
+}
+.pc-page.pc-flow { box-shadow: none; }
 </style><style id="workbookStyle">/* Workbook viewer styles — a spreadsheet on a light canvas, RTL, print-friendly. */
 .wb-view {
   --wb-line: #e2e8f0;
@@ -8158,6 +8217,560 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
 
   global.HRPayslipUI = { mount: mount };
 }(window));
+</script><script id="salaryData" type="application/json">{"version":1,"month":"2026-11","label":"نوفمبر 2026","label_en":"November 2026","kind":"estimate","period":{"from":"2026-11-01","to":"2026-11-30","days":30},"company":{"name_ar":"مؤسسة نمو التوصيل للخدمات اللوجستية","name_en":"Nemo Al Toseil for Logistics","cr":"7037559247"},"rule":{"bands":[{"from_":1,"to":310,"kind":"per_order","rate":3.0},{"from_":311,"to":329,"kind":"per_order","rate":3.5},{"from_":330,"to":344,"kind":"per_order","rate":4.0},{"from_":345,"to":430,"kind":"per_order","rate":4.5},{"from_":431,"to":450,"kind":"base_plus","base":2100.0,"rate":0.0,"offset":431},{"from_":451,"to":null,"kind":"base_plus","base":2100.0,"rate":8.0,"offset":450}],"ab_rate":4.5,"ab_from":330,"ab_to":344,"allowance":115.0,"base":2100.0,"label":"1–310: 3.00 · 311–329: 3.50 · 330–344: 4.00 (A/B 4.50) · 345–430: 4.50 · 431–450: 2,100 · 451+: 2,100 + 8 لكل طلب زائد · بدل 115 لكل مندوب"},"sources":[{"key":"orders","family":"daily_performance","file":"site/data/operational-daily-v1.json","sha256":"524cb89f7734c5376b73b3478856276af85bd283dac5dc2123f5510963f68cfb","detail":"30 يوماً · 2026-11-01 → 2026-11-30","note_ar":"عدد الطلبات المكتملة لكل مندوب في نوفمبر"},{"key":"segment","family":"quality","file":"quality - quality.xlsx","sha256":"c96a71d8b19ac52094b77fb85df0c9879fdc46c289a29e4bfb7da9591b1a517f","detail":"ملف التصنيف الشهري — شهر المصدر 2026-11","note_ar":"الشريحة (A/B/C/D/E) للشهر نفسه"},{"key":"wallet","family":"wallet","file":"wallet - wallet.xlsx","sha256":"e59b6ad6e6a77366ee63dedb48d5a740514e9bc0be709a11206ed809dc5e11dc","detail":"لقطة 2026-11-24","note_ar":"رصيد المحفظة الحالي — خصم على الراتب بمقدار المدين فقط"}],"riders":[{"rider_id":"5002220","name":"MOSHARAF HOSSEN RUPON","name_source":"ملف المناديب — مطابقة رقم الهوية","national_id":"2566728099","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"بنقالدش","scope":"rider","orders":485,"month_orders":485,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-435.43,"wallet_sign":"debt","wallet_debt":435.43,"pay":{"basic":2100.0,"extra":280.0,"allowance":115.0,"total":2495.0,"ladder_applied":true},"ladder":{"base":2100.0,"extra":280.0,"band":"451+ · 2,100 + 8/طلب زائد"},"invoice":{"orders":null,"earnings":null},"october":{"orders":92,"paid":1415.0,"wallet_settled":534.0,"company_paid":0},"source_flags":["estimate"]},{"rider_id":"4738432","name":"MD AYON","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2623810880","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"بنقالدش","scope":"rider","orders":457,"month_orders":457,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-12.86,"wallet_sign":"debt","wallet_debt":12.86,"pay":{"basic":2100.0,"extra":56.0,"allowance":115.0,"total":2271.0,"ladder_applied":true},"ladder":{"base":2100.0,"extra":56.0,"band":"451+ · 2,100 + 8/طلب زائد"},"invoice":{"orders":null,"earnings":null},"october":{"orders":507,"paid":2671.0,"wallet_settled":544.0,"company_paid":416.0},"source_flags":["estimate"]},{"rider_id":"4724215","name":"SHEHROZ IQBAL MUHAMMAD","name_source":"ملف المناديب — مطابقة رقم الهوية","national_id":"2573727696","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"باكستاني","scope":"rider","orders":455,"month_orders":455,"invoice_orders":null,"recorded_days":29,"segment":"B","wallet":-149.99,"wallet_sign":"debt","wallet_debt":149.99,"pay":{"basic":2100.0,"extra":40.0,"allowance":115.0,"total":2255.0,"ladder_applied":true},"ladder":{"base":2100.0,"extra":40.0,"band":"451+ · 2,100 + 8/طلب زائد"},"invoice":{"orders":null,"earnings":null},"october":{"orders":460,"paid":2295.0,"wallet_settled":150.0,"company_paid":20.0},"source_flags":["estimate"]},{"rider_id":"4599420","name":"SHER BAHADER DILDAR","name_source":"ملف المناديب — مطابقة رقم الهوية","national_id":"2631573520","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"باكستاني","scope":"rider","orders":447,"month_orders":447,"invoice_orders":null,"recorded_days":30,"segment":"B","wallet":-247.58,"wallet_sign":"debt","wallet_debt":247.58,"pay":{"basic":2100.0,"extra":0.0,"allowance":115.0,"total":2215.0,"ladder_applied":true},"ladder":{"base":2100.0,"extra":0.0,"band":"431+ · 2,100 + 0/طلب زائد"},"invoice":{"orders":null,"earnings":null},"october":{"orders":481,"paid":2463.0,"wallet_settled":221.0,"company_paid":36.0},"source_flags":["estimate"]},{"rider_id":"4550420","name":"A S M SAJIB BHUIYAN","name_source":"ملف المناديب — مطابقة رقم الهوية","national_id":"2610671980","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"بنقالدش","scope":"rider","orders":427,"month_orders":427,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-215.03,"wallet_sign":"debt","wallet_debt":215.03,"pay":{"basic":1921.5,"extra":0.0,"allowance":115.0,"total":2036.5,"ladder_applied":true},"ladder":{"base":1921.5,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":434,"paid":2215.0,"wallet_settled":455.0,"company_paid":824.0},"source_flags":["estimate"]},{"rider_id":"4814766","name":"Emam Hossain","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2590894065","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"بنقالدش","scope":"rider","orders":426,"month_orders":426,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-310.55,"wallet_sign":"debt","wallet_debt":310.55,"pay":{"basic":1917.0,"extra":0.0,"allowance":115.0,"total":2032.0,"ladder_applied":true},"ladder":{"base":1917.0,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":453,"paid":2239.0,"wallet_settled":501.0,"company_paid":36.0},"source_flags":["estimate"]},{"rider_id":"4724208","name":"MD NURUL HAQUE","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2588477790","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"بنقالدش","scope":"rider","orders":418,"month_orders":418,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-455.63,"wallet_sign":"debt","wallet_debt":455.63,"pay":{"basic":1881.0,"extra":0.0,"allowance":115.0,"total":1996.0,"ladder_applied":true},"ladder":{"base":1881.0,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":435,"paid":2215.0,"wallet_settled":517.0,"company_paid":74.0},"source_flags":["estimate"]},{"rider_id":"4724332","name":"HAFIZ MOHAMMAD ANSAR","name_source":"ملف المناديب — مطابقة رقم الهوية","national_id":"2573730351","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"باكستاني","scope":"rider","orders":414,"month_orders":414,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-218.01,"wallet_sign":"debt","wallet_debt":218.01,"pay":{"basic":1863.0,"extra":0.0,"allowance":115.0,"total":1978.0,"ladder_applied":true},"ladder":{"base":1863.0,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":420,"paid":2005.0,"wallet_settled":211.0,"company_paid":516.0},"source_flags":["estimate"]},{"rider_id":"4599444","name":"MOHD AZAHAR MOHD","name_source":"ملف المناديب — مطابقة رقم الهوية","national_id":"2631571300","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"هندي","scope":"rider","orders":414,"month_orders":414,"invoice_orders":null,"recorded_days":30,"segment":"B","wallet":-331.41,"wallet_sign":"debt","wallet_debt":331.41,"pay":{"basic":1863.0,"extra":0.0,"allowance":115.0,"total":1978.0,"ladder_applied":true},"ladder":{"base":1863.0,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":427,"paid":2036.5,"wallet_settled":444.0,"company_paid":20.0},"source_flags":["estimate"]},{"rider_id":"4552936","name":"FAISAL UMAR SAIF REHMAN","name_source":"ملف المناديب — مطابقة رقم الهوية","national_id":"2573728660","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"باكستاني","scope":"rider","orders":408,"month_orders":408,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-137.41,"wallet_sign":"debt","wallet_debt":137.41,"pay":{"basic":1836.0,"extra":0.0,"allowance":115.0,"total":1951.0,"ladder_applied":true},"ladder":{"base":1836.0,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":402,"paid":1924.0,"wallet_settled":294.0,"company_paid":0},"source_flags":["estimate"]},{"rider_id":"4724825","name":"MD SHAHAGIR","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2598990873","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"بنقالدش","scope":"rider","orders":407,"month_orders":407,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-527.42,"wallet_sign":"debt","wallet_debt":527.42,"pay":{"basic":1831.5,"extra":0.0,"allowance":115.0,"total":1946.5,"ladder_applied":true},"ladder":{"base":1831.5,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":447,"paid":2215.0,"wallet_settled":509.0,"company_paid":1186.0},"source_flags":["estimate"]},{"rider_id":"4599475","name":"MAZHAR UR REHMAN","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2631570948","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"باكستاني","scope":"rider","orders":404,"month_orders":404,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-503.6,"wallet_sign":"debt","wallet_debt":503.6,"pay":{"basic":1818.0,"extra":0.0,"allowance":115.0,"total":1933.0,"ladder_applied":true},"ladder":{"base":1818.0,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":441,"paid":2215.0,"wallet_settled":198.0,"company_paid":27.0},"source_flags":["estimate"]},{"rider_id":"4724260","name":"MUHAMMAD ARSHAD SHOUKAT","name_source":"ملف المناديب — مطابقة رقم الهوية","national_id":"2634368563","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"باكستاني","scope":"rider","orders":401,"month_orders":401,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-354.03,"wallet_sign":"debt","wallet_debt":354.03,"pay":{"basic":1804.5,"extra":0.0,"allowance":115.0,"total":1919.5,"ladder_applied":true},"ladder":{"base":1804.5,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":467,"paid":2351.0,"wallet_settled":150.0,"company_paid":20.0},"source_flags":["estimate"]},{"rider_id":"4723956","name":"APU SARDAR","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2592342550","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"بنقالدش","scope":"rider","orders":394,"month_orders":394,"invoice_orders":null,"recorded_days":30,"segment":"B","wallet":-175.47,"wallet_sign":"debt","wallet_debt":175.47,"pay":{"basic":1773.0,"extra":0.0,"allowance":115.0,"total":1888.0,"ladder_applied":true},"ladder":{"base":1773.0,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":431,"paid":2215.0,"wallet_settled":522.0,"company_paid":424.0},"source_flags":["estimate"]},{"rider_id":"4737676","name":"GULDAD GOHAR REHMAN","name_source":"ملف المناديب — مطابقة رقم الهوية","national_id":"2631570708","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"باكستاني","scope":"rider","orders":394,"month_orders":394,"invoice_orders":null,"recorded_days":29,"segment":"B","wallet":null,"wallet_sign":"unknown","wallet_debt":0.0,"pay":{"basic":1773.0,"extra":0.0,"allowance":115.0,"total":1888.0,"ladder_applied":true},"ladder":{"base":1773.0,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":400,"paid":1915.0,"wallet_settled":408.0,"company_paid":1016.0},"source_flags":["estimate"]},{"rider_id":"4817340","name":"Zunnurain Saif Ullah","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2637610292","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"باكستاني","scope":"rider","orders":391,"month_orders":391,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-148.17,"wallet_sign":"debt","wallet_debt":148.17,"pay":{"basic":1759.5,"extra":0.0,"allowance":115.0,"total":1874.5,"ladder_applied":true},"ladder":{"base":1759.5,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":362,"paid":1744.0,"wallet_settled":291.0,"company_paid":12.0},"source_flags":["estimate"]},{"rider_id":"2437496","name":"ABBAS KHAN","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2573729676","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"باكستاني","scope":"rider","orders":386,"month_orders":386,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-388.73,"wallet_sign":"debt","wallet_debt":388.73,"pay":{"basic":1737.0,"extra":0.0,"allowance":115.0,"total":1852.0,"ladder_applied":true},"ladder":{"base":1737.0,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":361,"paid":1739.5,"wallet_settled":610.0,"company_paid":512.0},"source_flags":["estimate"]},{"rider_id":"4724316","name":"MUHAMMAD ARSHAD YASEEN","name_source":"ملف المناديب — مطابقة رقم الهوية","national_id":"2631572209","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"باكستاني","scope":"rider","orders":381,"month_orders":381,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-362.89,"wallet_sign":"debt","wallet_debt":362.89,"pay":{"basic":1714.5,"extra":0.0,"allowance":115.0,"total":1829.5,"ladder_applied":true},"ladder":{"base":1714.5,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":408,"paid":1951.0,"wallet_settled":211.0,"company_paid":0},"source_flags":["estimate"]},{"rider_id":"4654650","name":"MUHAMMAD FAHAD SHAHZAD","name_source":"ملف المناديب — مطابقة رقم الهوية","national_id":"2631572803","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"باكستاني","scope":"rider","orders":381,"month_orders":381,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-128.08,"wallet_sign":"debt","wallet_debt":128.08,"pay":{"basic":1714.5,"extra":0.0,"allowance":115.0,"total":1829.5,"ladder_applied":true},"ladder":{"base":1714.5,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":378,"paid":1816.0,"wallet_settled":580.0,"company_paid":524.0},"source_flags":["estimate"]},{"rider_id":"4724435","name":"SHADAB MEHTAB","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2634368688","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"هندي","scope":"rider","orders":381,"month_orders":381,"invoice_orders":null,"recorded_days":30,"segment":"B","wallet":-391.98,"wallet_sign":"debt","wallet_debt":391.98,"pay":{"basic":1714.5,"extra":0.0,"allowance":115.0,"total":1829.5,"ladder_applied":true},"ladder":{"base":1714.5,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":335,"paid":1622.5,"wallet_settled":512.0,"company_paid":1012.0},"source_flags":["estimate"]},{"rider_id":"4724267","name":"MUHAMMAD ILYAS KHAN","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2634368589","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"باكستاني","scope":"rider","orders":373,"month_orders":373,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-192.38,"wallet_sign":"debt","wallet_debt":192.38,"pay":{"basic":1678.5,"extra":0.0,"allowance":115.0,"total":1793.5,"ladder_applied":true},"ladder":{"base":1678.5,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":372,"paid":1789.0,"wallet_settled":489.0,"company_paid":1008.0},"source_flags":["estimate"]},{"rider_id":"4552582","name":"SAID ALI SHAH GRAN BACHA","name_source":"ملف المناديب — مطابقة رقم الهوية","national_id":"2627005685","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"باكستاني","scope":"rider","orders":372,"month_orders":372,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-254.8,"wallet_sign":"debt","wallet_debt":254.8,"pay":{"basic":1674.0,"extra":0.0,"allowance":115.0,"total":1789.0,"ladder_applied":true},"ladder":{"base":1674.0,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":333,"paid":1447.0,"wallet_settled":344.0,"company_paid":16.0},"source_flags":["estimate"]},{"rider_id":"4830484","name":"LITON GOLDAR","name_source":"ملف المناديب — مطابقة رقم الهوية","national_id":"2592405100","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"باكستاني","scope":"rider","orders":361,"month_orders":361,"invoice_orders":null,"recorded_days":29,"segment":"C","wallet":-465.01,"wallet_sign":"debt","wallet_debt":465.01,"pay":{"basic":1624.5,"extra":0.0,"allowance":115.0,"total":1739.5,"ladder_applied":true},"ladder":{"base":1624.5,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":438,"paid":2215.0,"wallet_settled":501.0,"company_paid":228.0},"source_flags":["estimate"]},{"rider_id":"4724247","name":"KHUBAIB RAHIM","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2634368621","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"باكستاني","scope":"rider","orders":357,"month_orders":357,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-105.19,"wallet_sign":"debt","wallet_debt":105.19,"pay":{"basic":1606.5,"extra":0.0,"allowance":115.0,"total":1721.5,"ladder_applied":true},"ladder":{"base":1606.5,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":321,"paid":1238.5,"wallet_settled":554.0,"company_paid":24.0},"source_flags":["estimate"]},{"rider_id":"4504765","name":"MD SAJJAD HOSSAIN","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2590301954","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"بنقالدش","scope":"rider","orders":355,"month_orders":355,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-301.01,"wallet_sign":"debt","wallet_debt":301.01,"pay":{"basic":1597.5,"extra":0.0,"allowance":115.0,"total":1712.5,"ladder_applied":true},"ladder":{"base":1597.5,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":316,"paid":1221.0,"wallet_settled":297.0,"company_paid":524.0},"source_flags":["estimate"]},{"rider_id":"4817339","name":"RAHMAT KHAN AHMED","name_source":"ملف المناديب — مطابقة رقم الهوية","national_id":"2637609930","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"باكستاني","scope":"rider","orders":351,"month_orders":351,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-188.6,"wallet_sign":"debt","wallet_debt":188.6,"pay":{"basic":1579.5,"extra":0.0,"allowance":115.0,"total":1694.5,"ladder_applied":true},"ladder":{"base":1579.5,"extra":0.0,"band":"345–430 · 4.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":380,"paid":1825.0,"wallet_settled":84.0,"company_paid":12.0},"source_flags":["estimate"]},{"rider_id":"4724265","name":"AQIB HUSSAIN SHAH SAQIB","name_source":"ملف المناديب — مطابقة رقم الهوية","national_id":"2634368514","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"باكستاني","scope":"rider","orders":334,"month_orders":334,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-527.79,"wallet_sign":"debt","wallet_debt":527.79,"pay":{"basic":1336.0,"extra":0.0,"allowance":115.0,"total":1451.0,"ladder_applied":true},"ladder":{"base":1336.0,"extra":0.0,"band":"330–344 · 4.0/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":251,"paid":868.0,"wallet_settled":164.0,"company_paid":12.0},"source_flags":["estimate"]},{"rider_id":"4723954","name":"MD EMON GAZI","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2570130639","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"بنقالدش","scope":"rider","orders":328,"month_orders":328,"invoice_orders":null,"recorded_days":29,"segment":"C","wallet":-79.99,"wallet_sign":"debt","wallet_debt":79.99,"pay":{"basic":1148.0,"extra":0.0,"allowance":115.0,"total":1263.0,"ladder_applied":true},"ladder":{"base":1148.0,"extra":0.0,"band":"311–329 · 3.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":381,"paid":1829.5,"wallet_settled":313.0,"company_paid":136.0},"source_flags":["estimate"]},{"rider_id":"4599437","name":"SHAHIN MIAH","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2519525022","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"بنقالدش","scope":"rider","orders":325,"month_orders":325,"invoice_orders":null,"recorded_days":30,"segment":"C","wallet":-505.23,"wallet_sign":"debt","wallet_debt":505.23,"pay":{"basic":1137.5,"extra":0.0,"allowance":115.0,"total":1252.5,"ladder_applied":true},"ladder":{"base":1137.5,"extra":0.0,"band":"311–329 · 3.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":242,"paid":841.0,"wallet_settled":575.0,"company_paid":270.0},"source_flags":["estimate"]},{"rider_id":"4553466","name":"MD SULAIMAN","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2592151902","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"بنقالدش","scope":"rider","orders":318,"month_orders":318,"invoice_orders":null,"recorded_days":27,"segment":"C","wallet":-4.57,"wallet_sign":"debt","wallet_debt":4.57,"pay":{"basic":1113.0,"extra":0.0,"allowance":115.0,"total":1228.0,"ladder_applied":true},"ladder":{"base":1113.0,"extra":0.0,"band":"311–329 · 3.5/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":397,"paid":1901.5,"wallet_settled":255.0,"company_paid":1128.0},"source_flags":["estimate"]},{"rider_id":"5027142","name":"Md moktarul islam","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2642955997","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"بنقالدش","scope":"rider","orders":299,"month_orders":299,"invoice_orders":null,"recorded_days":27,"segment":"C","wallet":-248.25,"wallet_sign":"debt","wallet_debt":248.25,"pay":{"basic":897.0,"extra":0.0,"allowance":115.0,"total":1012.0,"ladder_applied":true},"ladder":{"base":897.0,"extra":0.0,"band":"1–310 · 3.0/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":8,"paid":1415.0,"wallet_settled":0,"company_paid":0},"source_flags":["estimate"]},{"rider_id":"4999585","name":"Faraz anjum khan","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2642888115","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"باكستاني","scope":"rider","orders":283,"month_orders":283,"invoice_orders":null,"recorded_days":27,"segment":"C","wallet":-176.21,"wallet_sign":"debt","wallet_debt":176.21,"pay":{"basic":849.0,"extra":0.0,"allowance":115.0,"total":964.0,"ladder_applied":true},"ladder":{"base":849.0,"extra":0.0,"band":"1–310 · 3.0/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":0,"paid":1415.0,"wallet_settled":0,"company_paid":0},"source_flags":["estimate"]},{"rider_id":"4599496","name":"RAHEEM GULSHER","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2631573280","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"هندي","scope":"rider","orders":274,"month_orders":274,"invoice_orders":null,"recorded_days":26,"segment":"C","wallet":-114.68,"wallet_sign":"debt","wallet_debt":114.68,"pay":{"basic":822.0,"extra":0.0,"allowance":115.0,"total":937.0,"ladder_applied":true},"ladder":{"base":822.0,"extra":0.0,"band":"1–310 · 3.0/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":152,"paid":571.0,"wallet_settled":335.0,"company_paid":80.0},"source_flags":["estimate"]},{"rider_id":"4999088","name":"RAHIM ULLAH KHAN","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2645062502","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"باكستاني","scope":"rider","orders":60,"month_orders":60,"invoice_orders":null,"recorded_days":8,"segment":"E","wallet":null,"wallet_sign":"unknown","wallet_debt":0.0,"pay":{"basic":180.0,"extra":0.0,"allowance":115.0,"total":295.0,"ladder_applied":true},"ladder":{"base":180.0,"extra":0.0,"band":"1–310 · 3.0/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":29,"paid":202.0,"wallet_settled":587.0,"company_paid":0},"source_flags":["estimate"]},{"rider_id":"4724209","name":"KAMRUL HASAN","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2576024349","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"بنقالدش","scope":"rider","orders":9,"month_orders":9,"invoice_orders":null,"recorded_days":2,"segment":"E","wallet":null,"wallet_sign":"unknown","wallet_debt":0.0,"pay":{"basic":27.0,"extra":0.0,"allowance":115.0,"total":142.0,"ladder_applied":true},"ladder":{"base":27.0,"extra":0.0,"band":"1–310 · 3.0/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":385,"paid":1847.5,"wallet_settled":513.0,"company_paid":512.0},"source_flags":["estimate"]},{"rider_id":"4654666","name":"SULEMAN AHMAD BASHIR","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2573729247","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"باكستاني","scope":"rider","orders":8,"month_orders":8,"invoice_orders":null,"recorded_days":1,"segment":"E","wallet":null,"wallet_sign":"unknown","wallet_debt":0.0,"pay":{"basic":24.0,"extra":0.0,"allowance":115.0,"total":139.0,"ladder_applied":true},"ladder":{"base":24.0,"extra":0.0,"band":"1–310 · 3.0/طلب"},"invoice":{"orders":null,"earnings":null},"october":{"orders":366,"paid":1762.0,"wallet_settled":504.0,"company_paid":66.0},"source_flags":["estimate"]},{"rider_id":"4599433","name":"MUHAMMAD KAMRAN SULTAN","name_source":"ملف المناديب — مطابقة رقم الهوية","national_id":"2631573074","job_title":"هنحرستيشن","branch":"مطاعم","nationality":"KAMRAN","scope":"rider","orders":0,"month_orders":0,"invoice_orders":null,"recorded_days":0,"segment":"","wallet":null,"wallet_sign":"unknown","wallet_debt":0.0,"pay":{"basic":0.0,"extra":0.0,"allowance":115.0,"total":115.0,"ladder_applied":true},"ladder":{"base":0.0,"extra":0.0,"band":"بدون طلبات"},"invoice":{"orders":null,"earnings":null},"october":{"orders":234,"paid":817.0,"wallet_settled":472.0,"company_paid":16.0},"source_flags":["estimate"]},{"rider_id":"ADM-38","name":"Mohamed Hashim","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2518721580","job_title":"","branch":"","nationality":"سوداني","scope":"admin","orders":0,"month_orders":0,"invoice_orders":null,"recorded_days":0,"segment":"","wallet":null,"wallet_sign":"unknown","wallet_debt":0.0,"pay":{"basic":0.0,"extra":0.0,"allowance":0.0,"total":3000.0,"ladder_applied":false},"ladder":{"base":0.0,"extra":0.0,"band":"أجر إداري"},"invoice":{"orders":null,"earnings":null},"october":{"orders":0,"paid":3000.0,"wallet_settled":0.0,"company_paid":0.0},"source_flags":["estimate"]},{"rider_id":"ADM-39","name":"Kamal al-Din Muhammad","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2628448868","job_title":"","branch":"","nationality":"سوداني","scope":"admin","orders":0,"month_orders":0,"invoice_orders":null,"recorded_days":0,"segment":"","wallet":null,"wallet_sign":"unknown","wallet_debt":0.0,"pay":{"basic":0.0,"extra":0.0,"allowance":0.0,"total":2500.0,"ladder_applied":false},"ladder":{"base":0.0,"extra":0.0,"band":"أجر إداري"},"invoice":{"orders":null,"earnings":null},"october":{"orders":0,"paid":2500.0,"wallet_settled":0.0,"company_paid":0.0},"source_flags":["estimate"]},{"rider_id":"ADM-42","name":"mahmoud ramadan","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2627432301","job_title":"","branch":"","nationality":"مصري","scope":"admin","orders":0,"month_orders":0,"invoice_orders":null,"recorded_days":0,"segment":"","wallet":null,"wallet_sign":"unknown","wallet_debt":0.0,"pay":{"basic":0.0,"extra":0.0,"allowance":0.0,"total":2115.0,"ladder_applied":false},"ladder":{"base":0.0,"extra":0.0,"band":"أجر إداري"},"invoice":{"orders":null,"earnings":null},"october":{"orders":0,"paid":2115.0,"wallet_settled":0.0,"company_paid":0.0},"source_flags":["estimate"]},{"rider_id":"ADM-51","name":"mohamed mostafa","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2486449867","job_title":"","branch":"","nationality":"مصري","scope":"admin","orders":0,"month_orders":0,"invoice_orders":null,"recorded_days":0,"segment":"","wallet":null,"wallet_sign":"unknown","wallet_debt":0.0,"pay":{"basic":0.0,"extra":0.0,"allowance":0.0,"total":2000.0,"ladder_applied":false},"ladder":{"base":0.0,"extra":0.0,"band":"أجر إداري"},"invoice":{"orders":null,"earnings":null},"october":{"orders":0,"paid":2000.0,"wallet_settled":0.0,"company_paid":0.0},"source_flags":["estimate"]},{"rider_id":"ADM-41","name":"SHAJALAL SHOHAG","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2592152355","job_title":"","branch":"","nationality":"بنقالدش","scope":"admin","orders":0,"month_orders":0,"invoice_orders":null,"recorded_days":0,"segment":"","wallet":null,"wallet_sign":"unknown","wallet_debt":0.0,"pay":{"basic":0.0,"extra":0.0,"allowance":0.0,"total":1715.0,"ladder_applied":false},"ladder":{"base":0.0,"extra":0.0,"band":"أجر إداري"},"invoice":{"orders":null,"earnings":null},"october":{"orders":0,"paid":1715.0,"wallet_settled":0.0,"company_paid":0.0},"source_flags":["estimate"]},{"rider_id":"ADM-40","name":"NURER NOBI EMON","name_source":"مسير رواتب أكتوبر 2026 (PDF)","national_id":"2602160380","job_title":"","branch":"","nationality":"بنقالدش","scope":"admin","orders":0,"month_orders":0,"invoice_orders":null,"recorded_days":0,"segment":"","wallet":null,"wallet_sign":"unknown","wallet_debt":0.0,"pay":{"basic":0.0,"extra":0.0,"allowance":0.0,"total":1415.0,"ladder_applied":false},"ladder":{"base":0.0,"extra":0.0,"band":"أجر إداري"},"invoice":{"orders":null,"earnings":null},"october":{"orders":0,"paid":1415.0,"wallet_settled":0.0,"company_paid":0.0},"source_flags":["estimate"]}],"totals":{"people":43,"riders":37,"orders":12678,"month_orders":12678,"allowances":4255.0,"ladder_total":71991.5,"riders_total":59246.5,"wallet_debt":8657.98,"wallet_known":32},"contradictions":[{"code":"estimate","severity":"info","title_ar":"كشف تقديري — فاتورة نوفمبر لم تصل بعد","detail_ar":"الطلبات من نموذج الأداء اليومي وليست من فاتورة المزود؛ الأرقام النهائية تصل مع الفاتورة.","riders":[]},{"code":"segment_missing","severity":"info","title_ar":"شرائح الجودة لم تُقرأ لهؤلاء المناديب","detail_ar":"يكملون بالسلّم دون دعم A/B حتى تصل شريحة الشهر: 1 مندوباً.","riders":["4599433"]},{"code":"no_orders","severity":"warning","title_ar":"مندوبون بلا طلبات مسجّلة في نوفمبر","detail_ar":"1 مندوباً بلا صف في نموذج الأداء اليومي لشهر نوفمبر.","riders":["4599433"]},{"code":"wallet_missing","severity":"warning","title_ar":"بلا رصيد محفظة في اللقطة","detail_ar":"5 مندوباً ليس لهم صف في لقطة المحفظة؛ خانة المحفظة تبقى فارغة وليست صفراً.","riders":["4737676","4724209","4654666","4599433","4999088"]}],"notes":["هذا كشف تقديري لشهر نوفمبر 2026: الطلبات من نموذج الأداء اليومي، والشريحة من ملف الجودة، والمحفظة من لقطة المحفظة.","أعمدة الفاتورة فارغة حتى تصل فاتورة المزود؛ عند وصولها تُقرأ الطلبات والاستحقاق وتبقى كل خانة قابلة للتعديل.","الخصم الوحيد من الراتب هو رصيد المحفظة أو السلفة التي استلمها المندوب مسبقاً؛ الغرامات التعاقدية تتحملها المؤسسة وتُعرض ولا تُخصم."]}</script><script id="salaryMonthScript">/* November (next month) salary sheet — ready before the provider invoice arrives.
+ *
+ * Owner request, 2 December 2026: October is paid; November has no invoice yet.
+ * He wants one editable sheet for every driver now, and on the day the provider's
+ * sheet arrives he only uploads it and reads the result.
+ *
+ * Two things this module never does:
+ *   1. it never invents a salary rule — every figure comes from PayrollClaim's
+ *      live ladder (the same six bands October uses), so editing the bands moves
+ *      this sheet too; and
+ *   2. it never hides the estimate. `kind: 'estimate'` prints a banner, and every
+ *      invoice column stays empty (—) until real invoice data is present.
+ *
+ * Editing model (owner's words: "deductions or extra"):
+ *   deduction  — money taken FROM the driver this month. The wallet debt starts
+ *                pre-filled from the wallet snapshot; he can change it.
+ *   extra      — money ADDED for the driver this month.
+ *   net        = ladder pay + allowance + extra − deduction
+ * Every edit is kept per month in localStorage under this module's own key and
+ * joined to the existing payroll sync file, so a second browser sees it.
+ *
+ * Requires: #salaryData, PayrollClaim (src/payroll_claim.js), and optionally
+ * PayrollSync. Mounts into the HR tab.
+ */
+(function (global) {
+  'use strict';
+
+  var STORE = 'nemow.salary.month.v1';
+  var LANG = 'nemow.salary.month.lang.v1';
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function money(v) {
+    if (global.PayrollClaim) return global.PayrollClaim.money(v);
+    return isFinite(Number(v)) ? Number(v).toFixed(2) : '—';
+  }
+  function whole(v) {
+    if (global.PayrollClaim) return global.PayrollClaim.whole(v);
+    return String(Math.round(Number(v) || 0));
+  }
+  function readJson(key, fallback) {
+    try {
+      var raw = global.localStorage.getItem(key);
+      var v = raw ? JSON.parse(raw) : fallback;
+      return v === null || v === undefined ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+  function writeJson(key, value) {
+    try { global.localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch (e) { return false; }
+  }
+
+  /* Edits are keyed by month then rider, so November, December and October's
+     claims never overwrite each other. */
+  function allEdits() { return readJson(STORE, {}); }
+  function editsFor(month) {
+    var all = allEdits();
+    return (all[month] && typeof all[month] === 'object') ? all[month] : {};
+  }
+  function setEdit(month, riderId, patch) {
+    var all = allEdits();
+    var block = (all[month] && typeof all[month] === 'object') ? all[month] : {};
+    var key = String(riderId);
+    var rec = Object.assign({}, block[key] || {});
+    Object.keys(patch || {}).forEach(function (k) {
+      var v = patch[k];
+      if (v === null || v === undefined || v === '') delete rec[k];
+      else if (k === 'note') rec[k] = String(v);
+      else rec[k] = Math.round(Number(v) * 100) / 100;
+    });
+    var numeric = Object.keys(rec).filter(function (k) {
+      return k !== 'note' && k !== 'at' && rec[k] !== undefined;
+    });
+    if (!numeric.length && !rec.note) delete block[key];
+    else { rec.at = new Date().toISOString().slice(0, 10); block[key] = rec; }
+    all[month] = block;
+    writeJson(STORE, all);
+    return block;
+  }
+  /* Merge in a block that came from the shared file (PayrollSync). */
+  function applyBlock(month, block) {
+    var all = allEdits();
+    all[month] = Object.assign({}, all[month] || {}, block || {});
+    writeJson(STORE, all);
+    return editsFor(month);
+  }
+  function clearMonth(month) {
+    var all = allEdits();
+    delete all[month];
+    writeJson(STORE, all);
+  }
+  function migrateFromClaimStore(month) {
+    /* October's edits live in the claim store. Carry them once, so the owner does
+       not lose a figure he typed in that tab when he opens this one. */
+    if (!global.PayrollClaim || !global.PayrollClaim.readStore) return editsFor(month);
+    var block = editsFor(month);
+    if (Object.keys(block).length) return block;
+    var store = global.PayrollClaim.readStore();
+    if (!store || !Object.keys(store).length) return block;
+    /* Only the claim store of the SAME month may move; the month is the payload's
+       own label, so this runs only when the claim payload is that month. */
+    var claim = document.getElementById('payrollData');
+    var claimMonth = '';
+    try { claimMonth = JSON.parse(claim.textContent).month || ''; } catch (e) { claimMonth = ''; }
+    if (claimMonth !== month) return block;
+    Object.keys(store).forEach(function (rid) {
+      var r = store[rid] || {};
+      var patch = {};
+      if (r.deduction !== undefined) patch.deduction = r.deduction;
+      if (r.note) patch.note = r.note;
+      if (Object.keys(patch).length) block[rid] = Object.assign({}, patch, { at: r.at || '' });
+    });
+    allEdits()[month] = block;
+    writeJson(STORE, allEdits());
+    return block;
+  }
+
+  /* ---------- the resolved row: the ONLY place a figure is decided ---------- */
+  /* Source order: payload → live ladder → owner edit. Nothing downstream invents
+     a number, so the table, the totals and the printed sheet agree. */
+  function resolve(rider, month) {
+    var edit = editsFor(month)[String(rider.rider_id)] || {};
+    var scope = rider.scope === 'admin' ? 'admin' : 'rider';
+    var orders = rider.orders;
+    if (edit.orders !== undefined) orders = Math.max(0, Math.floor(Number(edit.orders)));
+    var segment = rider.segment || '';
+
+    var basic = 0, extraPay = 0, band = 'أجر إداري';
+    if (scope === 'rider') {
+      var bands = global.PayrollClaim.readBands();
+      var value = global.PayrollClaim.ladderPay(orders, bands, segment);
+      extraPay = global.PayrollClaim.extraFromLadder(orders, bands);
+      basic = Math.round((value - extraPay) * 100) / 100;
+      band = global.PayrollClaim.bandLabel(orders, bands, segment);
+    }
+
+    var allowance = scope === 'admin' ? 0 : (rider.pay && rider.pay.allowance) || 0;
+    if (edit.allowance !== undefined) allowance = Number(edit.allowance);
+
+    /* The deduction starts as the wallet debt the snapshot proves. He edits the
+       cell to take a different amount, and the wallet line stays visible as the
+       source of that default. */
+    var wallet = rider.wallet;
+    var walletDebt = (wallet !== undefined && wallet !== null && Number(wallet) < 0)
+      ? Math.round(-Number(wallet) * 100) / 100 : 0;
+    var deduction = edit.deduction !== undefined ? Number(edit.deduction) : walletDebt;
+    var extraAdded = edit.extra !== undefined ? Number(edit.extra) : 0;
+
+    var totalBase = (scope === 'admin')
+      ? Number((rider.pay && rider.pay.total) || 0)
+      : Math.round((basic + extraPay + allowance) * 100) / 100;
+    if (edit.salary !== undefined) totalBase = Number(edit.salary);
+
+    var net = Math.round((totalBase + extraAdded - deduction) * 100) / 100;
+    return {
+      rider: rider, scope: scope, orders: orders, segment: segment, band: band,
+      basic: basic, extraPay: extraPay, allowance: allowance, total: totalBase,
+      wallet: wallet, walletDebt: walletDebt,
+      deduction: deduction, extraAdded: extraAdded, net: net,
+      note: edit.note || '', edited: Object.keys(edit).length > 0,
+      monthOrders: rider.month_orders, recordedDays: rider.recorded_days
+    };
+  }
+
+  /* ---------- print: the month's salary sheet ----------
+   * The sheet carries 43 people, so it flows over as many A4 pages as it needs
+   * instead of being clipped into one fixed-height page. `pc-flow` prints width
+   * 210mm with the table header repeated on every page. */
+  function printSheet(payload, rows, mark) {
+    var monthAr = global.PayrollClaim.monthLabel(payload);
+    var company = payload.company || {};
+    var page = el('div', 'pc-page pc-flow');
+    var inner = el('div', 'pc-inner');
+
+    var head = el('div', 'pc-head');
+    var brand = el('div', 'pc-brand');
+    if (mark) {
+      var img = el('img', 'pc-logo');
+      img.src = mark;
+      img.alt = '';
+      brand.append(img);
+    }
+    var co = el('div');
+    co.append(el('div', 'pc-company-ar', company.name_ar || ''));
+    co.append(el('div', 'pc-company-en', company.name_en || ''));
+    co.append(el('div', 'pc-company-cr', 'C.R. ' + (company.cr || '7037559247')));
+    brand.append(co);
+    head.append(brand);
+    var issue = el('div', 'pc-issue');
+    issue.append(el('div', 'pc-issue-k', 'MONTH'));
+    issue.append(el('div', 'pc-issue-v',
+      (monthAr + ' · ' + (payload.period && payload.period.days ? payload.period.days + 'd' : '')).trim()));
+    head.append(issue);
+    inner.append(head);
+
+    var title = el('div', 'pc-title');
+    title.append(el('div', 'pc-title-ar', 'مسير رواتب المناديب — ' + monthAr));
+    title.append(el('div', 'pc-title-en',
+      'DRIVER SALARY SHEET' + (payload.kind === 'estimate'
+        ? ' — ESTIMATE, AWAITING THE PROVIDER INVOICE' : '')));
+    inner.append(title);
+
+    var table = el('table', 'pc-table pc-stable');
+    var thead = el('thead'), htr = el('tr');
+    ['#', 'المندوب / Driver', 'ID', 'الطلبات', 'السلّم', 'البدل', 'إضافة',
+     'خصم (محفظة)', 'الصافي'].forEach(function (h, i) {
+      htr.append(el('th', i >= 3 ? 'pc-r' : 'pc-l', h));
+    });
+    thead.append(htr);
+    table.append(thead);
+    var body = el('tbody');
+    rows.forEach(function (row, i) {
+      var tr = el('tr');
+      tr.append(el('td', 'pc-c pc-mono', String(i + 1)));
+      var name = el('td', 'pc-l');
+      name.append(document.createTextNode((row.rider.name || row.rider.rider_id) +
+        (row.scope === 'admin' ? ' (إداري)' : '')));
+      tr.append(name);
+      tr.append(el('td', 'pc-c pc-mono', String(row.rider.rider_id)));
+      tr.append(el('td', 'pc-r pc-mono', row.scope === 'rider' ? whole(row.orders) : '—'));
+      tr.append(el('td', 'pc-r pc-mono', money(row.basic + row.extraPay)));
+      tr.append(el('td', 'pc-r pc-mono', money(row.allowance)));
+      tr.append(el('td', 'pc-r pc-mono', row.extraAdded ? money(row.extraAdded) : '—'));
+      tr.append(el('td', 'pc-r pc-mono', row.deduction ? money(row.deduction) : '—'));
+      tr.append(el('td', 'pc-r pc-mono', money(row.net)));
+      body.append(tr);
+    });
+    var sum = rows.reduce(function (a, r) {
+      a.total += r.total; a.extra += r.extraAdded; a.ded += r.deduction; a.net += r.net;
+      return a;
+    }, {total: 0, extra: 0, ded: 0, net: 0});
+    var totalRow = el('tr', 'pc-row-total');
+    ['', 'الإجمالي / Total', '', '', money(sum.total), '', money(sum.extra),
+     money(sum.ded), money(sum.net)].forEach(function (v, i) {
+      totalRow.append(el('td', i >= 4 ? 'pc-r pc-mono' : (i === 1 ? 'pc-l' : 'pc-c'), v));
+    });
+    body.append(totalRow);
+    table.append(body);
+    inner.append(table);
+
+    var foot = el('div', 'pc-foot');
+    foot.append(el('span', 'pc-ft-l', payload.kind === 'estimate'
+      ? 'كشف تقديري: الطلبات من نموذج الأداء اليومي حتى تصل فاتورة المزود.'
+      : 'المصدر: فاتورة المزود لشهر ' + monthAr + '.'));
+    foot.append(el('span', 'pc-ft-r', 'NS-SAL-' + String(payload.month || '') + ' · C.R. ' + (company.cr || '')));
+    inner.append(foot);
+
+    page.append(inner);
+    page.dataset.rider = String(payload.month || '');
+    return page;
+  }
+
+  function printRows(payload, rows, mark) {
+    if (!global.PayrollClaim) return;
+    var node = printSheet(payload, rows, mark);
+    global.PayrollClaim.printOnly([node]);
+  }
+
+  /* ---------- the tab panel ---------- */
+  function mount(root, payload) {
+    if (!root || !payload || !payload.riders) return;
+    var month = payload.month || '';
+    migrateFromClaimStore(month);
+
+    var card = el('div', 'hr-card pc-card pc-month');
+    var h3 = el('h3');
+    card.append(h3);
+    var intro = el('p', 'ps-muted');
+    card.append(intro);
+
+    var banner = el('div', 'pc-banner');
+    card.append(banner);
+    if (payload.kind === 'estimate') {
+      banner.className = 'pc-banner pc-banner-warn';
+      banner.append(el('strong', null, 'تقديري — فاتورة نوفمبر لم تصل بعد. '));
+      banner.append(document.createTextNode(
+        'الطلبات من نموذج الأداء اليومي لشهر نوفمبر، والشريحة من ملف الجودة الشهرية، ورصيد المحفظة من لقطة المحفظة. ' +
+        'كل خانة قابلة للتعديل، وعند وصول فاتورة المزود تُقرأ منها الطلبات والاستحقاق.'));
+    } else {
+      banner.className = 'pc-banner pc-banner-ok';
+      banner.append(el('strong', null, 'من فاتورة المزود. '));
+      banner.append(document.createTextNode(
+        'الطلبات والاستحقاق مقروءة من ورقة Rider LVL لشهر ' + (payload.label || '') +
+        '؛ وكل خانة تبقى قابلة للتعديل.'));
+    }
+
+    var chips = el('div', 'pc-totals');
+    card.append(chips);
+
+    var bar = el('div', 'ps-bar');
+    var search = el('input', 'ps-search');
+    search.type = 'search';
+    search.placeholder = 'بحث بالاسم أو المعرّف';
+    var spacer = el('span', 'ps-bar-spacer');
+    var printAll = el('button', 'hr-btn primary', 'طباعة المسير');
+    printAll.type = 'button';
+    var resetBtn = el('button', 'hr-btn', 'إرجاع كل التعديلات');
+    resetBtn.type = 'button';
+    var exportBtn = el('button', 'hr-btn', 'تنزيل CSV');
+    exportBtn.type = 'button';
+    bar.append(search, spacer, exportBtn, resetBtn, printAll);
+    card.append(bar);
+
+    var wrap = el('div', 'ps-tablewrap');
+    card.append(wrap);
+
+    var persons = payload.riders.slice();
+    var onlyRiders = true;
+    var onlyRidersBtn = el('button', 'hr-btn small', 'المناديب فقط');
+    onlyRidersBtn.type = 'button';
+    onlyRidersBtn.title = 'إظهار المناديب دون الموظفين الإداريين';
+    bar.insertBefore(onlyRidersBtn, spacer);
+
+    function allRows() { return persons.map(function (r) { return resolve(r, month); }); }
+    function visibleRows() {
+      var q = String(search.value || '').trim().toLowerCase();
+      return allRows().filter(function (row) {
+        if (onlyRiders && row.scope === 'admin') return false;
+        if (!q) return true;
+        return String(row.rider.rider_id).indexOf(q) >= 0 ||
+               String(row.rider.name || '').toLowerCase().indexOf(q) >= 0;
+      });
+    }
+
+    function paintChips() {
+      chips.replaceChildren();
+      var rows = allRows();
+      var riders = rows.filter(function (r) { return r.scope === 'rider'; });
+      var admins = rows.filter(function (r) { return r.scope !== 'rider'; });
+      var sum = function (list, key) {
+        return list.reduce(function (a, r) { return a + Number(r[key] || 0); }, 0);
+      };
+      var paidWages = sum(riders, 'total') + sum(riders, 'extraAdded');
+      var taken = sum(riders, 'deduction');
+      var walletDebt = rows.reduce(function (a, r) {
+        return a + (Number(r.wallet || 0) < 0 ? -Number(r.wallet) : 0);
+      }, 0);
+      function chip(label, value, note, kind) {
+        var c = el('div', 'pc-chip' + (kind ? ' pc-chip-' + kind : ''));
+        c.append(el('span', 'pc-chip-k', label));
+        c.append(el('strong', 'pc-chip-v', value));
+        if (note) c.append(el('span', 'pc-chip-n', note));
+        chips.append(c);
+      }
+      chip('المناديب', whole(riders.length),
+           (payload.period && payload.period.days ? payload.period.days + ' يوماً' : '') +
+           (admins.length ? ' · +' + admins.length + ' إداري' : ''));
+      chip('الطلبات', whole(sum(riders, 'orders')),
+           payload.kind === 'estimate' ? 'نموذج نوفمبر' : 'فاتورة المزود');
+      chip('أجور السلّم + البدل', money(sum(riders, 'total')), 'قبل الإضافات والخصم');
+      chip('الصافي المستحق', money(paidWages - taken), 'سلّم + إضافة − خصم', 'good');
+      chip('المخصوم (محفظة)', money(taken),
+           taken ? 'الرصيد المدين ' + money(walletDebt) : 'لا خصم', 'red');
+      if (admins.length) chip('الإداريون', money(sum(admins, 'total')), admins.length + ' موظفاً');
+    }
+
+    function editCell(row, field, value, ruleValue, kind) {
+      var changed = Math.abs(Number(value) - Number(ruleValue)) > 0.005;
+      var td = el('td', 'num pc-editcell' + (kind ? ' ' + kind : '') + (changed ? ' pc-over' : ''));
+      var input = el('input', 'ps-inline');
+      input.type = 'number';
+      input.step = '0.01';
+      input.min = '0';
+      input.value = String(Math.round(Number(value || 0) * 100) / 100);
+      var LABELS = { salary: 'إجمالي الأجر', deduction: 'الخصم', extra: 'إضافة', allowance: 'البدل', orders: 'الطلبات' };
+      input.setAttribute('aria-label', (row.rider.name || row.rider.rider_id) + ' — ' + (LABELS[field] || field));
+      input.title = changed ? 'معدّل — القاعدة ' + money(ruleValue) : (LABELS[field] || '') + ' — القاعدة ' + money(ruleValue);
+      input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+        if (e.key === 'Escape') { input.value = String(Math.round(Number(ruleValue) * 100) / 100); input.blur(); }
+      });
+      input.addEventListener('change', function () {
+        var v = Math.round(Number(input.value) * 100) / 100;
+        if (!isFinite(v) || v < 0) { input.value = String(Math.round(Number(ruleValue) * 100) / 100); return; }
+        var patch = {};
+        patch[field] = Math.abs(v - Number(ruleValue)) < 0.005 ? null : v;
+        setEdit(month, row.rider.rider_id, patch);
+        autosave();
+        paint();
+      });
+      td.append(input);
+      return td;
+    }
+
+    function noteCell(row) {
+      var td = el('td', 'pc-notecell');
+      var input = el('input', 'ps-inline pc-note');
+      input.type = 'text';
+      input.value = row.note || '';
+      input.placeholder = 'ملاحظة';
+      input.setAttribute('aria-label', (row.rider.name || row.rider.rider_id) + ' — ملاحظة');
+      input.addEventListener('change', function () {
+        setEdit(month, row.rider.rider_id, { note: input.value.trim() });
+        autosave();
+        paint();
+      });
+      td.append(input);
+      return td;
+    }
+
+    function paint() {
+      wrap.replaceChildren();
+      var table = el('table', 'ps-grid pc-mtable');
+      var thead = el('thead'), htr = el('tr');
+      ['المندوب', 'المعرّف', 'الطلبات', 'الشريحة', 'الطلبات × السعر', 'الأجر الإضافي',
+       'البدل', 'إضافة', 'خصم (محفظة)', 'الصافي', 'محفظة اللقطة', 'ملاحظة']
+        .forEach(function (h) { htr.append(el('th', null, h)); });
+      thead.append(htr); table.append(thead);
+
+      var tbody = el('tbody');
+      visibleRows().forEach(function (row) {
+        var tr = el('tr');
+        var nameCell = el('td', 'ps-namecell pc-name');
+        nameCell.append(el('span', 'pc-mname', row.rider.name || row.rider.rider_id));
+        if (row.scope === 'admin') nameCell.append(el('span', 'pc-tag', 'إداري'));
+        else if (row.recordedDays !== undefined && row.recordedDays !== null
+                 && row.recordedDays > 0 && row.recordedDays < payload.period.days) {
+          nameCell.append(el('span', 'pc-tag pc-tag-warn', row.recordedDays + ' يوماً'));
+        }
+        tr.append(nameCell);
+        tr.append(el('td', 'pc-id', row.rider.rider_id));
+        tr.append(row.scope === 'rider'
+          ? editCell(row, 'orders', row.orders, row.monthOrders, 'pc-orders')
+          : el('td', 'pc-muted', '—'));
+        var segCell = el('td', 'pc-seg');
+        segCell.textContent = row.scope === 'rider' ? (row.segment || '—') : '—';
+        if (row.scope === 'rider' && !row.segment) segCell.title = 'لا شريحة لهذا الشهر في ملف الجودة';
+        tr.append(segCell);
+        tr.append(el('td', 'pc-ladder', money(row.basic)));
+        tr.append(el('td', 'pc-ladder', money(row.extraPay)));
+        tr.append(editCell(row, 'allowance', row.allowance,
+                           (row.rider.pay && row.rider.pay.allowance) || 0));
+        tr.append(editCell(row, 'extra', row.extraAdded, 0, 'pc-extra'));
+        tr.append(editCell(row, 'deduction', row.deduction, row.walletDebt, 'pc-ded'));
+        var netCell = el('td', 'pc-net');
+        netCell.textContent = money(row.net);
+        netCell.title = 'السلّم + البدل + الإضافة − الخصم';
+        if (row.net < 0) netCell.style.color = '#9a1b2e';
+        tr.append(netCell);
+        var wCell = el('td', 'pc-wallet');
+        if (row.wallet === undefined || row.wallet === null) {
+          wCell.textContent = '—';
+          wCell.title = 'لا رصيد في لقطة المحفظة — ليست صفراً';
+        } else {
+          wCell.textContent = money(row.wallet);
+          if (Number(row.wallet) < 0) wCell.classList.add('pc-debt');
+          wCell.title = 'لقطة المحفظة: ' + (Number(row.wallet) < 0 ? 'مدين على المندوب' : 'دائن');
+        }
+        tr.append(wCell);
+        tr.append(noteCell(row));
+        tbody.append(tr);
+      });
+      table.append(tbody);
+      wrap.append(table);
+      paintChips();
+    }
+
+    function autosave() {
+      if (global.PayrollSync && global.PayrollSync.schedule) global.PayrollSync.schedule();
+    }
+
+    function mark() {
+      var node = document.getElementById('payrollEmblemData') ||
+                 document.getElementById('psMarkData') || document.getElementById('psLogoData');
+      var raw = node ? node.textContent.trim() : '';
+      if (!raw) return '';
+      return raw.indexOf('data:') === 0 ? raw : 'data:image/png;base64,' + raw;
+    }
+
+    function csv() {
+      var lines = [['المندوب', 'المعرّف', 'الطلبات', 'الشريحة', 'السلّم', 'البدل',
+                    'إضافة', 'خصم', 'الصافي', 'محفظة اللقطة', 'ملاحظة'].join(',')];
+      allRows().forEach(function (r) {
+        lines.push([
+          '"' + String(r.rider.name || '').replace(/"/g, '""') + '"',
+          r.rider.rider_id, r.scope === 'rider' ? r.orders : '',
+          r.segment || '', r.basic + r.extraPay, r.allowance, r.extraAdded,
+          r.deduction, r.net,
+          (r.wallet === undefined || r.wallet === null) ? '' : r.wallet,
+          '"' + String(r.note || '').replace(/"/g, '""') + '"'
+        ].join(','));
+      });
+      lines.push('');
+      lines.push('"مسير ' + payload.label + ' — ' + (payload.kind === 'estimate' ? 'تقديري' : 'من الفاتورة') + '"');
+      var blob = new global.Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      var url = global.URL.createObjectURL(blob);
+      var link = el('a');
+      link.href = url;
+      link.download = 'salary-' + month + (payload.kind === 'estimate' ? '-estimate' : '') + '.csv';
+      link.click();
+      global.setTimeout(function () { global.URL.revokeObjectURL(url); }, 4000);
+    }
+
+    var monthLabelCache = null;
+    function relabel() {
+      var en = readJson(LANG, 'ar') === 'en';
+      monthLabelCache = en ? global.PayrollClaim.monthLabelEn(payload) : global.PayrollClaim.monthLabel(payload);
+      h3.textContent = (en ? 'Salary sheet — ' : 'مسير رواتب — ') + monthLabelCache +
+                       (payload.kind === 'estimate' ? (en ? ' (estimate)' : ' (تقديري)') : '');
+      intro.textContent = en
+        ? 'Every money cell is editable: an extra amount adds to the salary, a deduction takes from it. The wallet debt is pre-filled and can be changed.'
+        : 'كل خانة مالية قابلة للتعديل: الإضافة تُضاف إلى الراتب، والخصم يُطرح منه. خصم المحفظة معبّأ من لقطة المحفظة ويمكن تغييره.';
+    }
+
+    search.addEventListener('input', paint);
+    onlyRidersBtn.addEventListener('click', function () {
+      onlyRiders = !onlyRiders;
+      onlyRidersBtn.classList.toggle('primary', onlyRiders);
+      onlyRidersBtn.textContent = onlyRiders ? 'المناديب فقط' : 'المناديب والإدارة';
+      paint();
+    });
+    onlyRidersBtn.classList.add('primary');
+    printAll.addEventListener('click', function () {
+      var rows = visibleRows();
+      if (!rows.length) return;
+      if (!global.confirm('طباعة مسير ' + monthLabelCache + ' لعدد ' + rows.length + ' صفاً؟')) return;
+      printRows(payload, rows, mark());
+    });
+    resetBtn.addEventListener('click', function () {
+      if (!global.confirm('إرجاع كل تعديلات هذا الشهر إلى القاعدة؟')) return;
+      clearMonth(month);
+      autosave();
+      paint();
+    });
+    exportBtn.addEventListener('click', csv);
+
+    /* A write from the shared file must repaint this table. */
+    if (global.PayrollSync && global.PayrollSync.onRecords) {
+      global.PayrollSync.onRecords(function () { try { paint(); } catch (e) {} });
+    }
+    document.addEventListener('nemow-payroll-edit', function () { try { paint(); } catch (e) {} });
+    var hrSection = document.getElementById('hr');
+    if (hrSection) {
+      new MutationObserver(function () {
+        if (hrSection.classList.contains('active')) { try { paint(); } catch (e) {} }
+      }).observe(hrSection, { attributes: true, attributeFilter: ['class'] });
+    }
+
+    relabel();
+    paint();
+    card.id = 'salarySheet';
+    root.append(card);
+  }
+
+  global.SalaryMonthUI = {
+    mount: mount, resolve: resolve, editsFor: editsFor, setEdit: setEdit,
+    applyBlock: applyBlock, clearMonth: clearMonth, printRows: printRows,
+    STORE: STORE
+  };
+}(window));
 </script><script id="payrollData" type="application/json">{
  "version": 2,
  "month": "2026-10",
@@ -13268,6 +13881,9 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
     /* Fold by content, never by measured height: the tab is hidden on first load
        and every measurement would read zero. Long = a real table or many lines. */
     function isLong(card) {
+      /* The open month sheet is the editable table the tab exists for: it must
+         never be folded away behind a summary line. */
+      if (card.id === 'salarySheet') return false;
       var rows = card.querySelectorAll('tbody tr').length;
       if (rows >= 4) return true;
       var lines = card.querySelectorAll('p, li').length;
@@ -14136,6 +14752,21 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
       'سلّم الأجر: 3.00 (1–310) · 3.50 (311–329) · 4.00 (330–344، وللشرائح A و B 4.50) · ' +
       '4.50 (345–430) · ' + fmt(model.base) + ' ثابت (431–450) · ' + fmt(model.base) + ' + ' +
       fmt(model.extra_rate) + ' لكل طلب فوق 450. الاستحقاق والخصومات مقروءة من مسير رواتب أكتوبر، بنداً بنداً.'));
+
+    // Next month's salary sheet — prepared before the provider invoice arrives.
+    // It has its own payload and its own month, so a November sheet can sit ready
+    // while October's claims stay exactly as they were paid.
+    if (global.SalaryMonthUI && global.SalaryMonthUI.mount) {
+      var salaryNode = document.getElementById('salaryData');
+      if (salaryNode) {
+        try {
+          var salary = JSON.parse(salaryNode.textContent);
+          var salaryHost = el('div');
+          global.SalaryMonthUI.mount(salaryHost, salary);
+          root.append(salaryHost);
+        } catch (e) {}
+      }
+    }
 
     var sw = el('div', 'hr-switch');
     data.months.forEach(function (m, i) {
