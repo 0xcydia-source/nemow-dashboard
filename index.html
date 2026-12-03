@@ -1679,64 +1679,189 @@ body.compact-nav main>header #pinLogout{min-height:44px!important}
 .pc-flag { font-size: .68rem; border: 1px solid #b9c0c8; border-radius: 4px; padding: 1px 5px; background: #f4f5f7; color: #111; white-space: nowrap; }
 .pc-flag-net_unreconciled, .pc-flag-not_in_invoice { border-style: solid; border-color: #111; font-weight: 700; }
 
-/* ================= next-month salary sheet (estimate → invoice) =================
-   One editable table for the month that is not paid yet: orders, segment, ladder
-   pay, allowance, extra, wallet deduction and the resulting net. The wallet column
-   is the snapshot itself; a debt is shown as a negative stock figure, never merged
-   into the deduction cell. */
-.pc-month .pc-banner { border-radius: 8px; padding: 9px 12px; margin: 8px 0 4px; font-size: .84rem; border: 1px solid #d6dbe1; background: #f6fafc; color: #17354a; }
-.pc-banner-warn { border-color: #e0c58a; background: #fff9ec; color: #6a4a07; }
-.pc-banner-ok { border-color: #a9d5bb; background: #f2fbf5; color: #1d5c3a; }
-.pc-banner strong { font-weight: 700; }
-.pc-month .pc-mtable { font-size: .82rem; }
-.pc-month .pc-mtable thead th { position: sticky; top: 0; z-index: 2; }
-.pc-month .pc-mtable td.pc-name { min-width: 150px; }
-.pc-mname { display: block; font-weight: 600; color: #111; }
-.pc-tag { display: inline-block; margin-top: 2px; font-size: .68rem; padding: 1px 6px; border-radius: 999px; background: #eef2f6; color: #47566a; }
-.pc-tag-warn { background: #fff3d9; color: #7a5208; }
-.pc-month .pc-mtable td.pc-id, .pc-month .pc-mtable td.pc-seg { color: #3d4b5c; font-variant-numeric: tabular-nums; }
-.pc-month .pc-mtable td.pc-ladder { font-variant-numeric: tabular-nums; direction: ltr; text-align: left; font-family: ui-monospace, Menlo, monospace; }
-.pc-month .pc-mtable td.pc-extra input { border-inline-start: 3px solid #2f8f61 !important; }
-.pc-month .pc-mtable td.pc-ded input { border-inline-start: 3px solid #b4443f !important; }
-.pc-month .pc-mtable td.pc-net { font-weight: 700; font-variant-numeric: tabular-nums; direction: ltr; text-align: left; font-family: ui-monospace, Menlo, monospace; background: #f7fbfd; }
-.pc-month .pc-mtable td.pc-wallet { color: #47566a; font-variant-numeric: tabular-nums; direction: ltr; text-align: left; font-family: ui-monospace, Menlo, monospace; }
-.pc-month .pc-mtable td.pc-wallet.pc-debt { color: #9a1b2e; }
-.pc-month .ps-inline.pc-note { width: 100%; min-width: 110px; font-size: .78rem; }
-.pc-month .ps-grid td.pc-ded .ps-inline, .pc-month .ps-grid td.pc-extra .ps-inline { width: 92px; }
-.pc-month .pc-notecell { padding: 3px 6px !important; }
-.pc-chip-v { display: block; font-size: 1rem; font-variant-numeric: tabular-nums; }
-.pc-chip-n { display: block; font-size: .7rem; color: #5b6472; margin-top: 2px; }
-.pc-chip-red { border-color: #e3b4b4; background: #fff7f7; }
-.pc-chip-good { border-color: #b7dcc6; background: #f4fbf6; }
+/* ================= November salary sheet — formal redesign =================
+   A payroll register, not a dashboard card: one typographic scale, a real table
+   with a fixed header and a fixed totals row, formal Arabic faces with a numeric
+   fallback for the money columns, and one primary action. Paired boundaries only,
+   no decorative shadows; the numbers carry the hierarchy. */
+.pc-month {
+  --ink: #0f1720;
+  --ink-soft: #47535f;
+  --line: #ccd4dc;
+  --line-soft: #e6ebf0;
+  --surface: #fff;
+  --surface-sunken: #f6f8fa;
+  --accent: #14406b;
+  --accent-ink: #0d2f4f;
+  --debit: #8c1d2b;
+  --credit: #17603f;
+  --warn-bg: #fdf7e8;
+  --warn-line: #d9c08a;
+  --warn-ink: #5d430c;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0;
+  overflow: hidden;
+  font-family: "Noto Kufi Arabic", "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif;
+  color: var(--ink);
+}
+.pc-month * { box-sizing: border-box; }
 
-/* The month sheet keeps the driver + net + edit cells reachable on a small screen:
-   the table scrolls inside its own box instead of pushing the page sideways,
-   and the sticky first column keeps the rider name in view. */
-.pc-month .ps-tablewrap { overflow-x: auto; }
-.pc-month .pc-mtable td.pc-name { position: sticky; inset-inline-start: 0; background: #fff; z-index: 1; box-shadow: 1px 0 0 #eef0f3; }
-.pc-month .pc-mtable td.pc-net, .pc-month .pc-mtable td.pc-wallet,
-.pc-month .pc-mtable td.pc-ladder { white-space: nowrap; }
+/* ---- header block ---- */
+.pc-month .pc-head-bar {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 16px;
+  padding: 16px 18px 13px;
+  border-bottom: 2px solid var(--ink);
+  background: var(--surface);
+}
+.pc-month .pc-head-main { min-width: 0; }
+.pc-month .pc-eyebrow {
+  font-size: .68rem; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-soft); margin: 0 0 5px; font-family: "Segoe UI", Tahoma, sans-serif;
+}
+.pc-month h3 {
+  margin: 0; font-size: 1.22rem; font-weight: 700; line-height: 1.35;
+  color: var(--accent-ink); letter-spacing: -.01em;
+}
+.pc-month .pc-subhead { margin: 5px 0 0; font-size: .8rem; color: var(--ink-soft); line-height: 1.6; max-width: 62ch; }
+.pc-month .pc-status {
+  flex: none; text-align: center; border: 1px solid var(--warn-line);
+  background: var(--warn-bg); color: var(--warn-ink);
+  padding: 7px 12px; border-radius: 3px; line-height: 1.3;
+}
+.pc-month .pc-status strong { display: block; font-size: .84rem; }
+.pc-month .pc-status span { display: block; font-size: .66rem; margin-top: 2px; opacity: .85; }
+
+/* ---- figures ---- */
+.pc-month .pc-kpis {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  border-bottom: 1px solid var(--line); background: var(--surface-sunken);
+}
+.pc-month .pc-kpi {
+  padding: 11px 14px; border-inline-end: 1px solid var(--line-soft); min-width: 0;
+}
+.pc-month .pc-kpi:last-child { border-inline-end: 0; }
+.pc-month .pc-kpi dt { font-size: .7rem; color: var(--ink-soft); margin: 0 0 4px; }
+.pc-month .pc-kpi dd {
+  margin: 0; font-size: 1.06rem; font-weight: 700; color: var(--ink);
+  font-variant-numeric: tabular-nums; direction: ltr; text-align: start;
+  font-family: "DejaVu Sans Mono", ui-monospace, Menlo, monospace; letter-spacing: -.02em;
+}
+.pc-month .pc-kpi small { display: block; font-size: .66rem; color: var(--ink-soft); margin-top: 3px; }
+.pc-month .pc-kpi.is-debit dd { color: var(--debit); }
+.pc-month .pc-kpi.is-net { background: #eef3f8; }
+.pc-month .pc-kpi.is-net dd { color: var(--accent-ink); }
+
+/* ---- toolbar ---- */
+.pc-month .pc-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--surface);
+}
+.pc-month .pc-toolbar .pc-search {
+  flex: 1 1 210px; min-width: 0; padding: 6px 10px; font: inherit; font-size: .84rem;
+  border: 1px solid var(--line); border-radius: 3px; background: var(--surface);
+}
+.pc-month .pc-toolbar .pc-search:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.pc-month .pc-tools-spacer { flex: 1 1 0; }
+.pc-month .pc-toolbar .hr-btn {
+  font-size: .8rem; padding: 6px 11px; border-radius: 3px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--accent-ink); white-space: nowrap;
+}
+.pc-month .pc-toolbar .hr-btn:hover { background: var(--surface-sunken); }
+.pc-month .pc-toolbar .hr-btn.primary {
+  background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600;
+}
+.pc-month .pc-toolbar .hr-btn.primary:hover { background: var(--accent-ink); }
+
+/* ---- table ---- */
+.pc-month .pc-tablewrap { overflow: auto; max-height: 62vh; border: 0; border-radius: 0; }
+.pc-month table.pc-register { border-collapse: separate; border-spacing: 0; width: 100%; font-size: .82rem; }
+.pc-month table.pc-register thead th {
+  position: sticky; top: 0; z-index: 3;
+  background: var(--surface-sunken); color: var(--ink-soft);
+  font-size: .69rem; font-weight: 600; letter-spacing: .02em;
+  padding: 8px 9px; border-bottom: 1px solid var(--line);
+  white-space: nowrap; text-align: start;
+}
+.pc-month table.pc-register tbody td {
+  padding: 6px 9px; border-bottom: 1px solid var(--line-soft);
+  vertical-align: middle; color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.pc-month table.pc-register tbody tr:nth-child(even) td { background: #fbfcfd; }
+.pc-month table.pc-register tbody tr:hover td { background: #f2f6fa; }
+.pc-month table.pc-register tfoot td {
+  position: sticky; bottom: 0; z-index: 3;
+  background: var(--surface-sunken); border-top: 2px solid var(--ink);
+  border-bottom: 0; font-weight: 700; padding: 9px; color: var(--ink);
+}
+.pc-month .pc-col-name { position: sticky; inset-inline-start: 0; z-index: 2; background: inherit; min-width: 210px; max-width: 260px; }
+.pc-month table.pc-register thead .pc-col-name { z-index: 4; background: var(--surface-sunken); }
+.pc-month .pc-mname { display: block; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.pc-month .pc-rid {
+  display: block; font-size: .68rem; color: var(--ink-soft);
+  direction: ltr; text-align: start; font-family: "DejaVu Sans Mono", ui-monospace, monospace;
+}
+.pc-month .pc-num {
+  direction: ltr; text-align: right; white-space: nowrap;
+  font-family: "DejaVu Sans Mono", ui-monospace, Menlo, monospace; font-size: .79rem;
+}
+.pc-month td.pc-netv { font-weight: 700; color: var(--accent-ink); }
+.pc-month td.pc-netv.is-negative { color: var(--debit); }
+.pc-month td.pc-debit { color: var(--debit); }
+.pc-month .pc-tag {
+  display: inline-block; margin-inline-start: 5px; padding: 0 5px;
+  font-size: .64rem; border: 1px solid var(--line); border-radius: 2px;
+  color: var(--ink-soft); background: var(--surface);
+}
+.pc-month .pc-tag.is-warn { border-color: var(--warn-line); background: var(--warn-bg); color: var(--warn-ink); }
+
+/* ---- edit controls: quiet until touched ---- */
+.pc-month .pc-in {
+  width: 88px; padding: 4px 6px; font: inherit; font-size: .79rem;
+  font-family: "DejaVu Sans Mono", ui-monospace, Menlo, monospace;
+  direction: ltr; text-align: right; color: var(--ink);
+  background: transparent; border: 1px solid transparent; border-radius: 3px;
+}
+.pc-month .pc-in:hover { border-color: var(--line); background: var(--surface); }
+.pc-month .pc-in:focus { outline: 2px solid var(--accent); outline-offset: 0; background: var(--surface); border-color: transparent; }
+.pc-month .pc-in.is-edited { background: #fff8e6; border-color: var(--warn-line); }
+.pc-month .pc-in.pc-in-note { width: 120px; max-width: 120px; min-width: 0; direction: rtl; text-align: start; font-family: inherit; font-size: .76rem; padding: 4px 6px; }
+.pc-month td:last-child { width: 132px; }
+.pc-month .pc-infect { border-inline-start: 2px solid var(--line); }
+
+/* ---- footer note ---- */
+.pc-month .pc-footnote {
+  padding: 9px 14px; border-top: 1px solid var(--line);
+  font-size: .72rem; color: var(--ink-soft); line-height: 1.65;
+  display: flex; flex-wrap: wrap; gap: 4px 14px; background: var(--surface-sunken);
+}
+.pc-month .pc-footnote b { color: var(--ink); font-weight: 600; }
+
+@media (max-width: 760px) {
+  .pc-month .pc-head-bar { flex-direction: column; padding: 13px 13px 11px; }
+  .pc-month .pc-status { text-align: start; width: 100%; }
+  .pc-month h3 { font-size: 1.06rem; }
+  .pc-month .pc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pc-month .pc-kpi { padding: 9px 11px; border-bottom: 1px solid var(--line-soft); }
+  .pc-month .pc-toolbar { padding: 9px 11px; gap: 7px; }
+  .pc-month .pc-toolbar .pc-search { flex: 1 1 100%; order: -1; }
+  .pc-month .pc-toolbar .hr-btn { flex: 1 1 auto; font-size: .76rem; padding: 7px 8px; }
+  .pc-month .pc-tablewrap { max-height: none; }
+  .pc-month table.pc-register { font-size: .78rem; }
+  .pc-month .pc-in { width: 66px; font-size: .75rem; }
+}
+
+/* Mobile: the register is a horizontally scrollable table with the rider name
+   pinned, so the money columns stay reachable instead of being squeezed. */
 @media (max-width: 720px) {
-  .pc-month .ps-grid { font-size: .78rem; }
-  .pc-month .ps-grid thead th, .pc-month .ps-grid tbody td { padding: 6px 7px; }
-  .pc-month .ps-inline { width: 74px; }
-  .pc-totals .pc-chip { min-width: 96px; padding: 5px 8px; }
+  .pc-month .pc-tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .pc-month table.pc-register { min-width: 860px; }
+  .pc-month .pc-col-name { min-width: 150px; max-width: 170px; }
+  .pc-month .pc-kpi dd { font-size: .98rem; }
+  .pc-month .pc-toolbar .hr-btn.primary { flex-basis: 100%; }
 }
-
-/* A flowing salary sheet: width of A4, as many pages as the rows need, header
-   repeated on each page and no fixed-height clipping. */
-@media print {
-  .pc-page.pc-flow {
-    width: 210mm; min-height: 0; height: auto; overflow: visible;
-    page-break-after: auto; break-after: auto; box-shadow: none;
-    padding: 8mm 10mm;
-  }
-  .pc-page.pc-flow .pc-inner { display: block; }
-  .pc-page.pc-flow .pc-table thead { display: table-header-group; }
-  .pc-page.pc-flow .pc-table tr { page-break-inside: avoid; break-inside: avoid; }
-  .pc-page.pc-flow .pc-foot { margin-top: 4mm; }
-}
-.pc-page.pc-flow { box-shadow: none; }
 </style><style id="workbookStyle">/* Workbook viewer styles — a spreadsheet on a light canvas, RTL, print-friendly. */
 .wb-view {
   --wb-line: #e2e8f0;
@@ -8584,53 +8709,52 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
     var month = payload.month || '';
 
     var card = el('div', 'hr-card pc-card pc-month');
+
+    /* ---- masthead: what this is, and what state it is in ---- */
+    var headBar = el('div', 'pc-head-bar');
+    var headMain = el('div', 'pc-head-main');
+    headMain.append(el('p', 'pc-eyebrow', 'مسير الرواتب الشهري'));
     var h3 = el('h3');
-    card.append(h3);
-    var intro = el('p', 'ps-muted');
-    card.append(intro);
+    headMain.append(h3);
+    var intro = el('p', 'pc-subhead');
+    headMain.append(intro);
+    headBar.append(headMain);
+    var status = el('div', 'pc-status');
+    headBar.append(status);
+    card.append(headBar);
 
-    var banner = el('div', 'pc-banner');
-    card.append(banner);
-    if (payload.kind === 'estimate') {
-      banner.className = 'pc-banner pc-banner-warn';
-      banner.append(el('strong', null, 'تقديري — فاتورة نوفمبر لم تصل بعد. '));
-      banner.append(document.createTextNode(
-        'الطلبات من نموذج الأداء اليومي لشهر نوفمبر، والشريحة من ملف الجودة الشهرية، ورصيد المحفظة من لقطة المحفظة. ' +
-        'كل خانة قابلة للتعديل، وعند وصول فاتورة المزود تُقرأ منها الطلبات والاستحقاق.'));
-    } else {
-      banner.className = 'pc-banner pc-banner-ok';
-      banner.append(el('strong', null, 'من فاتورة المزود. '));
-      banner.append(document.createTextNode(
-        'الطلبات والاستحقاق مقروءة من ورقة Rider LVL لشهر ' + (payload.label || '') +
-        '؛ وكل خانة تبقى قابلة للتعديل.'));
-    }
-
-    var chips = el('div', 'pc-totals');
+    /* ---- the figures a payroll officer reads first ---- */
+    var chips = el('dl', 'pc-kpis');
     card.append(chips);
 
-    var bar = el('div', 'ps-bar');
-    var search = el('input', 'ps-search');
+    /* ---- one toolbar: filter, then the three actions ---- */
+    var bar = el('div', 'pc-toolbar');
+    var search = el('input', 'pc-search');
     search.type = 'search';
-    search.placeholder = 'بحث بالاسم أو المعرّف';
-    var spacer = el('span', 'ps-bar-spacer');
+    search.placeholder = 'ابحث بالاسم أو المعرّف';
+    search.setAttribute('aria-label', 'بحث في المسير');
+    var spacer = el('span', 'pc-tools-spacer');
+    var onlyRidersBtn = el('button', 'hr-btn', 'المناديب فقط');
+    onlyRidersBtn.type = 'button';
+    onlyRidersBtn.title = 'إظهار المناديب دون الموظفين الإداريين';
+    var exportBtn = el('button', 'hr-btn', 'تصدير Excel');
+    exportBtn.type = 'button';
+    exportBtn.title = 'تنزيل المسير كملف Excel جاهز للمراجعة';
+    var resetBtn = el('button', 'hr-btn', 'إرجاع التعديلات');
+    resetBtn.type = 'button';
     var printAll = el('button', 'hr-btn primary', 'طباعة المسير');
     printAll.type = 'button';
-    var resetBtn = el('button', 'hr-btn', 'إرجاع كل التعديلات');
-    resetBtn.type = 'button';
-    var exportBtn = el('button', 'hr-btn', 'تنزيل Excel');
-    exportBtn.type = 'button';
-    bar.append(search, spacer, exportBtn, resetBtn, printAll);
+    bar.append(search, spacer, onlyRidersBtn, exportBtn, resetBtn, printAll);
     card.append(bar);
 
-    var wrap = el('div', 'ps-tablewrap');
+    var wrap = el('div', 'pc-tablewrap');
     card.append(wrap);
+
+    var footnote = el('div', 'pc-footnote');
+    card.append(footnote);
 
     var persons = payload.riders.slice();
     var onlyRiders = true;
-    var onlyRidersBtn = el('button', 'hr-btn small', 'المناديب فقط');
-    onlyRidersBtn.type = 'button';
-    onlyRidersBtn.title = 'إظهار المناديب دون الموظفين الإداريين';
-    bar.insertBefore(onlyRidersBtn, spacer);
 
     function allRows() { return persons.map(function (r) { return resolve(r, month); }); }
     function visibleRows() {
@@ -8649,40 +8773,41 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
       var riders = rows.filter(function (r) { return r.scope === 'rider'; });
       var admins = rows.filter(function (r) { return r.scope !== 'rider'; });
       var sum = function (list, key) {
-        return list.reduce(function (a, r) { return a + Number(r[key] || 0); }, 0);
+        return Math.round(list.reduce(function (a, r) {
+          return a + Number(r[key] || 0);
+        }, 0) * 100) / 100;
       };
-      var paidWages = sum(riders, 'total') + sum(riders, 'extraAdded');
+      var earned = sum(riders, 'total') + sum(riders, 'extraAdded');
       var taken = sum(riders, 'deduction');
-      var walletDebt = rows.reduce(function (a, r) {
-        return a + (Number(r.wallet || 0) < 0 ? -Number(r.wallet) : 0);
-      }, 0);
-      function chip(label, value, note, kind) {
-        var c = el('div', 'pc-chip' + (kind ? ' pc-chip-' + kind : ''));
-        c.append(el('span', 'pc-chip-k', label));
-        c.append(el('strong', 'pc-chip-v', value));
-        if (note) c.append(el('span', 'pc-chip-n', note));
-        chips.append(c);
+      var net = Math.round((earned - taken) * 100) / 100;
+      var days = payload.period && payload.period.days ? payload.period.days : null;
+      function figure(label, value, note, kind) {
+        var cell = el('div', 'pc-kpi' + (kind ? ' ' + kind : ''));
+        cell.append(el('dt', null, label));
+        cell.append(el('dd', null, value));
+        if (note) cell.append(el('small', null, note));
+        chips.append(cell);
       }
-      chip('المناديب', whole(riders.length),
-           (payload.period && payload.period.days ? payload.period.days + ' يوماً' : '') +
-           (admins.length ? ' · +' + admins.length + ' إداري' : ''));
-      chip('الطلبات', whole(sum(riders, 'orders')),
-           payload.kind === 'estimate' ? 'نموذج نوفمبر' : 'فاتورة المزود');
-      chip('الأجور + البدل + الحد الأدنى', money(sum(riders, 'total')), 'قبل الإضافات والخصم');
-      chip('الصافي المستحق', money(paidWages - taken), 'سلّم + إضافة − خصم', 'good');
-      chip('المخصوم (محفظة)', money(taken),
-           taken ? 'الرصيد المدين ' + money(walletDebt) : 'لا خصم', 'red');
-      if (admins.length) chip('الإداريون', money(sum(admins, 'total')), admins.length + ' موظفاً');
+      figure('المناديب', whole(riders.length),
+             (days ? days + ' يوماً' : '') + (admins.length ? ' · ' + admins.length + ' إداري' : ''));
+      figure('الطلبات المكتملة', whole(sum(riders, 'orders')),
+             payload.kind === 'estimate' ? 'من نموذج الأداء' : 'من فاتورة المزود');
+      figure('الأجور والبدل', money(sum(riders, 'total')), 'شامل الحد الأدنى');
+      figure('إجمالي الخصم', money(taken), 'محفظة 30 نوفمبر', 'is-debit');
+      figure('صافي التحويل', money(net), 'الأجور − الخصم', 'is-net');
+      if (sum(riders, 'extraAdded')) figure('إضافات يدوية', money(sum(riders, 'extraAdded')), 'مضافة هذا الشهر');
+      if (admins.length) figure('الإداريون', money(sum(admins, 'total')), admins.length + ' موظفاً');
     }
 
     function editCell(row, field, value, ruleValue, kind) {
       var changed = Math.abs(Number(value) - Number(ruleValue)) > 0.005;
-      var td = el('td', 'num pc-editcell' + (kind ? ' ' + kind : '') + (changed ? ' pc-over' : ''));
-      var input = el('input', 'ps-inline');
+      var td = el('td', 'pc-edit' + (kind ? ' ' + kind : ''));
+      var input = el('input', 'pc-in');
       input.type = 'number';
       input.step = '0.01';
       input.min = '0';
       input.value = String(Math.round(Number(value || 0) * 100) / 100);
+      if (changed) input.classList.add('is-edited');
       var LABELS = { salary: 'إجمالي الأجر', deduction: 'الخصم', extra: 'إضافة', allowance: 'البدل', orders: 'الطلبات' };
       input.setAttribute('aria-label', (row.rider.name || row.rider.rider_id) + ' — ' + (LABELS[field] || field));
       input.title = changed ? 'معدّل — القاعدة ' + money(ruleValue) : (LABELS[field] || '') + ' — القاعدة ' + money(ruleValue);
@@ -8705,7 +8830,7 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
 
     function noteCell(row) {
       var td = el('td', 'pc-notecell');
-      var input = el('input', 'ps-inline pc-note');
+      var input = el('input', 'pc-in pc-in-note');
       input.type = 'text';
       input.value = row.note || '';
       input.placeholder = 'ملاحظة';
@@ -8721,66 +8846,117 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
 
     function paint() {
       wrap.replaceChildren();
-      var table = el('table', 'ps-grid pc-mtable');
+      var table = el('table', 'pc-register');
       var thead = el('thead'), htr = el('tr');
-      ['المندوب', 'المعرّف', 'الطلبات', 'الشريحة', 'الطلبات × السعر', 'الأجر الإضافي',
-       'البدل', 'حد أدنى', 'إضافة', 'خصم (محفظة 30 نوفمبر)', 'الصافي', 'محفظة 30 نوفمبر', 'ملاحظة']
-        .forEach(function (h) { htr.append(el('th', null, h)); });
-      thead.append(htr); table.append(thead);
+      var COLUMNS = [
+        ['المندوب', 'pc-l'], ['الطلبات', 'pc-r'], ['الشريحة', 'pc-c'],
+        ['الطلبات × السعر', 'pc-r'], ['الأجر الإضافي', 'pc-r'], ['البدل', 'pc-r'],
+        ['حد أدنى', 'pc-r'], ['إضافة', 'pc-r'], ['خصم المحفظة', 'pc-r'],
+        ['الصافي', 'pc-r'], ['محفظة 30 نوفمبر', 'pc-r'], ['ملاحظة', 'pc-l']
+      ];
+      COLUMNS.forEach(function (spec, i) {
+        htr.append(el('th', spec[1] + (i === 0 ? ' pc-col-name' : ''), spec[0]));
+      });
+      thead.append(htr);
+      table.append(thead);
 
       var tbody = el('tbody');
-      visibleRows().forEach(function (row) {
+      var shown = visibleRows();
+      shown.forEach(function (row) {
         var tr = el('tr');
-        var nameCell = el('td', 'ps-namecell pc-name');
+
+        var nameCell = el('td', 'pc-col-name');
         nameCell.append(el('span', 'pc-mname', row.rider.name || row.rider.rider_id));
+        nameCell.append(el('span', 'pc-rid', String(row.rider.rider_id)));
         if (row.scope === 'admin') nameCell.append(el('span', 'pc-tag', 'إداري'));
-        else if (row.recordedDays !== undefined && row.recordedDays !== null
-                 && row.recordedDays > 0 && row.recordedDays < payload.period.days) {
-          nameCell.append(el('span', 'pc-tag pc-tag-warn', row.recordedDays + ' يوماً'));
+        else if (row.recordedDays && payload.period && payload.period.days
+                 && row.recordedDays < payload.period.days) {
+          nameCell.append(el('span', 'pc-tag is-warn', row.recordedDays + '/' + payload.period.days));
         }
         tr.append(nameCell);
-        tr.append(el('td', 'pc-id', row.rider.rider_id));
+
         if (row.scope === 'rider') {
-          var ordersCell = editCell(row, 'orders', row.orders, row.rider.orders, 'pc-orders');
-          if (payload.kind === 'invoice') {
-            ordersCell.append(el('small', 'ps-muted', 'الأداء: ' + whole(row.monthOrders) +
-              ' · الفاتورة: ' + (row.rider.invoice_orders == null ? 'غير موجود' : whole(row.rider.invoice_orders))));
-          }
+          var ordersCell = editCell(row, 'orders', row.orders, row.monthOrders, 'pc-orders');
+          ordersCell.classList.add('pc-num');
           tr.append(ordersCell);
-        } else tr.append(el('td', 'pc-muted', '—'));
-        var segCell = el('td', 'pc-seg');
-        segCell.textContent = row.scope === 'rider' ? (row.segment || '—') : '—';
-        if (row.scope === 'rider' && !row.segment) segCell.title = 'لا شريحة لهذا الشهر في ملف الجودة';
+        } else tr.append(el('td', 'pc-num', '—'));
+
+        var segCell = el('td', 'pc-c pc-seg');
+        if (row.scope === 'rider') {
+          segCell.textContent = row.segment || '—';
+          if (!row.segment) segCell.title = 'لا شريحة لهذا الشهر في ملف الجودة';
+        } else segCell.textContent = '—';
         tr.append(segCell);
-        tr.append(el('td', 'pc-ladder', money(row.basic)));
-        tr.append(el('td', 'pc-ladder', money(row.extraPay)));
-        tr.append(editCell(row, 'allowance', row.allowance,
-                           (row.rider.pay && row.rider.pay.allowance) || 0));
-        var topupCell = el('td', 'pc-ladder' + (row.topup ? ' pc-topup' : ''));
+
+        tr.append(el('td', 'pc-num', money(row.basic)));
+        tr.append(el('td', 'pc-num', money(row.extraPay)));
+        var allowCell = editCell(row, 'allowance', row.allowance,
+                                 (row.rider.pay && row.rider.pay.allowance) || 0);
+        allowCell.classList.add('pc-num');
+        tr.append(allowCell);
+
+        var topupCell = el('td', 'pc-num');
         topupCell.textContent = row.topup ? money(row.topup) : '—';
-        if (row.topup) topupCell.title = 'حد أدنى 1,300 (طلبات 250 أو أكثر)';
+        if (row.topup) topupCell.title = 'حد أدنى 1,300: طلبات 250 أو أكثر';
         tr.append(topupCell);
-        tr.append(editCell(row, 'extra', row.extraAdded, 0, 'pc-extra'));
-        tr.append(editCell(row, 'deduction', row.deduction, row.walletDebt, 'pc-ded'));
-        var netCell = el('td', 'pc-net');
+
+        var extraCell = editCell(row, 'extra', row.extraAdded, 0, 'pc-extra');
+        extraCell.classList.add('pc-num');
+        tr.append(extraCell);
+
+        var dedCell = editCell(row, 'deduction', row.deduction, row.walletDebt, 'pc-ded');
+        dedCell.classList.add('pc-num', 'pc-size-debit');
+        tr.append(dedCell);
+
+        var netCell = el('td', 'pc-num pc-netv' + (row.net < 0 ? ' is-negative' : ''));
         netCell.textContent = money(row.net);
-        netCell.title = 'السلّم + البدل + الحد الأدنى + الإضافة − الخصم';
-        if (row.net < 0) netCell.style.color = '#9a1b2e';
+        netCell.title = 'الطلبات × السعر + الأجر الإضافي + البدل + الحد الأدنى + الإضافة − الخصم';
         tr.append(netCell);
-        var wCell = el('td', 'pc-wallet');
+
+        var walletCell = el('td', 'pc-num');
         if (row.wallet === undefined || row.wallet === null) {
-          wCell.textContent = '—';
-          wCell.title = 'لا رصيد في لقطة المحفظة — ليست صفراً';
+          walletCell.textContent = '—';
+          walletCell.title = 'لا رصيد في إغلاق 30 نوفمبر — الفراغ ليس صفراً';
         } else {
-          wCell.textContent = money(row.wallet);
-          if (Number(row.wallet) < 0) wCell.classList.add('pc-debt');
-          wCell.title = 'لقطة المحفظة: ' + (Number(row.wallet) < 0 ? 'مدين على المندوب' : 'دائن');
+          walletCell.textContent = money(row.wallet);
+          if (Number(row.wallet) < 0) walletCell.classList.add('pc-debit');
+          walletCell.title = 'إغلاق 30 نوفمبر: ' + (Number(row.wallet) < 0 ? 'مدين على المندوب' : 'دائن');
         }
-        tr.append(wCell);
+        tr.append(walletCell);
         tr.append(noteCell(row));
         tbody.append(tr);
       });
       table.append(tbody);
+
+      /* Totals stay visible while scrolling: the register reconciles on screen. */
+      var totalsRow = shown.reduce(function (a, r) {
+        a.orders += Number(r.orders || 0);
+        a.basic += Number(r.basic || 0);
+        a.extraPay += Number(r.extraPay || 0);
+        a.allowance += Number(r.allowance || 0);
+        a.topup += Number(r.topup || 0);
+        a.extraAdded += Number(r.extraAdded || 0);
+        a.deduction += Number(r.deduction || 0);
+        a.net += Number(r.net || 0);
+        return a;
+      }, {orders: 0, basic: 0, extraPay: 0, allowance: 0, topup: 0,
+          extraAdded: 0, deduction: 0, net: 0});
+      /* One cell per column, in the same order as the header and body. */
+      var tfoot = el('tfoot'), ftr = el('tr');
+      ftr.append(el('td', 'pc-col-name', 'الإجمالي'));
+      ftr.append(el('td', 'pc-num', whole(totalsRow.orders)));
+      ftr.append(el('td', 'pc-c', ''));
+      [['basic', totalsRow.basic], ['extraPay', totalsRow.extraPay],
+       ['allowance', totalsRow.allowance], ['topup', totalsRow.topup],
+       ['extraAdded', totalsRow.extraAdded], ['deduction', totalsRow.deduction],
+       ['net', totalsRow.net]].forEach(function (pair) {
+        ftr.append(el('td', 'pc-num', money(pair[1])));
+      });
+      ftr.append(el('td', 'pc-num', ''));   /* wallet column: a stock figure, not a sum */
+      ftr.append(el('td', ''));             /* note column */
+      tfoot.append(ftr);
+      table.append(tfoot);
+
       wrap.append(table);
       paintChips();
     }
@@ -8801,7 +8977,10 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
        every column typed, the money columns formatted, the rule and the wallet
        close written on their own sheet, and row 1 frozen. */
     function xlsx() {
-      var rows = allRows();
+      /* Export what is on screen: if the officer filtered to a few riders, the
+         workbook carries those riders, and the filename says it is a subset. */
+      var rows = visibleRows();
+      var filtered = rows.length !== allRows().length;
       var riderRows = rows.filter(function (r) { return r.scope === 'rider'; });
       var sum = function (list, key) {
         return Math.round(list.reduce(function (a, r) {
@@ -8840,7 +9019,8 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
         sum(riderRows, 'total'), sum(riderRows, 'net'), sum(riderRows, 'wallet'), '', '', ''];
       var moneyCols = [6, 7, 8, 9, 10, 11, 12, 13, 14];
       global.SalaryXlsx.download({
-        file: 'salary-' + month + (payload.kind === 'estimate' ? '-estimate' : '') + '.xlsx',
+        file: 'salary-' + month + (payload.kind === 'estimate' ? '-estimate' : '') +
+              (filtered ? '-filtered' : '') + '.xlsx',
         sheet: 'مسير ' + monthLabelShort(payload),
         headers: headers.map(function (h) { return h[0]; }),
         rows: data.concat([total]),
@@ -8853,7 +9033,9 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
           ['القاعدة: 1–310: 3.00 · 311–329: 3.50 · 330–344: 4.00 (A/B 4.50) · 345–430: 4.50 · 431–450: 2,100 · 451+: 2,100 + 8 لكل طلب زائد'],
           ['حد أدنى: 250 طلباً وأكثر → 1,300 ريال | بدل: 115 لكل مندوب'],
           ['خصم المحفظة من إغلاق 30 نوفمبر 2026 — 32 مندوباً معروفاً؛ الفراغ ليس صفراً']
-        ]
+        ].concat(filtered
+          ? [['ملف مُصفّى: ' + rows.length + ' صفاً كما هو معروض على الشاشة']]
+          : [])
       });
     }
 
@@ -8868,21 +9050,38 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
     function relabel() {
       var en = readJson(LANG, 'ar') === 'en';
       monthLabelCache = en ? global.PayrollClaim.monthLabelEn(payload) : global.PayrollClaim.monthLabel(payload);
-      h3.textContent = (en ? 'Salary sheet — ' : 'مسير رواتب — ') + monthLabelCache +
-                       (payload.kind === 'estimate' ? (en ? ' (estimate)' : ' (تقديري)') : '');
+      h3.textContent = (en ? 'Payroll register — ' : 'مسير رواتب ') + monthLabelCache;
       intro.textContent = en
-        ? 'Every money cell is editable: an extra amount adds to the salary, a deduction takes from it. The wallet debt is pre-filled and can be changed.'
-        : 'كل خانة مالية قابلة للتعديل: الإضافة تُضاف إلى الراتب، والخصم يُطرح منه. خصم المحفظة معبّأ من لقطة المحفظة ويمكن تغييره.';
+        ? 'Order pay from the performance model, a 115 allowance, October’s 1,300 minimum, and the 30 November wallet close. Every money cell is editable.'
+        : 'أجر الطلبات من نموذج الأداء، وبدل 115، وحد أدنى 1,300 بقاعدة أكتوبر، وخصم محفظة إغلاق 30 نوفمبر. كل خانة مالية قابلة للتعديل.';
+      status.replaceChildren();
+      if (payload.kind === 'estimate') {
+        status.className = 'pc-status';
+        status.appendChild(el('strong', null, en ? 'Estimate' : 'تقديري'));
+        status.appendChild(el('span', null, en ? 'Provider invoice pending' : 'بانتظار فاتورة المزود'));
+      } else {
+        status.className = 'pc-status';
+        status.style.borderColor = 'var(--credit)';
+        status.style.background = '#eff8f3';
+        status.style.color = 'var(--credit)';
+        status.appendChild(el('strong', null, en ? 'From invoice' : 'من الفاتورة'));
+        status.appendChild(el('span', null, en ? 'Provider rider sheet' : 'ورقة مناديب المزود'));
+      }
+      footnote.replaceChildren();
+      footnote.appendChild(el('span', null, (en ? 'Rule: ' : 'القاعدة: ') +
+        '1–310: 3.00 · 311–329: 3.50 · 330–344: 4.00 (A/B 4.50) · 345–430: 4.50 · 431–450: 2,100 · 451+: 2,100 + 8'));
+      footnote.appendChild(el('span', null, (en ? 'Minimum: 250+ orders → 1,300 · Allowance: 115' : 'حد أدنى: 250 طلباً → 1,300 · البدل: 115')));
+      footnote.appendChild(el('span', null, (en ? 'Wallet cut: 30 Nov 2026 close' : 'خصم المحفظة: إغلاق 30 نوفمبر 2026')));
     }
 
     search.addEventListener('input', paint);
     onlyRidersBtn.addEventListener('click', function () {
       onlyRiders = !onlyRiders;
-      onlyRidersBtn.classList.toggle('primary', onlyRiders);
+      onlyRidersBtn.setAttribute('aria-pressed', String(onlyRiders));
       onlyRidersBtn.textContent = onlyRiders ? 'المناديب فقط' : 'المناديب والإدارة';
       paint();
     });
-    onlyRidersBtn.classList.add('primary');
+    onlyRidersBtn.setAttribute('aria-pressed', 'true');
     printAll.addEventListener('click', function () {
       var rows = visibleRows();
       if (!rows.length) return;
@@ -14897,11 +15096,14 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
     var index = data.months.length - 1;
     root.replaceChildren(); root.classList.add('hr-view'); root.dir = 'rtl';
 
-    root.append(el('h2', null, 'رواتب المناديب والخصومات'));
+    root.append(el('h2', null, 'الموارد البشرية — الرواتب والخصومات'));
+    /* The ladder is stated once, and it is the one the salary sheet applies:
+       October's six bands. An older sentence here described a retired rule and
+       contradicted the register below it. */
     root.append(el('p', 'hr-muted',
-      'سلّم الأجر: 3.00 (1–310) · 3.50 (311–329) · 4.00 (330–344، وللشرائح A و B 4.50) · ' +
-      '4.50 (345–430) · ' + fmt(model.base) + ' ثابت (431–450) · ' + fmt(model.base) + ' + ' +
-      fmt(model.extra_rate) + ' لكل طلب فوق 450. الاستحقاق والخصومات مقروءة من مسير رواتب أكتوبر، بنداً بنداً.'));
+      'سلّم الأجر المعتمد: 1–310 → 3.00 · 311–329 → 3.50 · 330–344 → 4.00 (A/B 4.50) · ' +
+      '345–430 → 4.50 · 431–450 → 2,100 ثابت · 451+ → 2,100 + 8 لكل طلب زائد. ' +
+      'بدل 115 لكل مندوب، وحد أدنى 1,300 عند 250 طلباً أو أكثر.'));
 
     // Next month's salary sheet — prepared before the provider invoice arrives.
     // It has its own payload and its own month, so a November sheet can sit ready
