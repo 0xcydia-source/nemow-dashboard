@@ -19966,7 +19966,17 @@ window.NemowTrendPatterns = (() => {
 </script>
 <style id="compactNavFallback">body.compact-nav #navGroups,body.compact-nav #directTabs,body.compact-nav #navigationToggle{display:none!important}</style>
 <style id="compactNavPeriodOnly">#ncpFrom,#ncpTo,#ncpApply,#ncpPeriodBar>label{display:none!important}</style>
-<style id="dashboardDensityStyle">
+<script id="deferredShiftLoader">(()=>{
+const source=document.getElementById('shiftPlanData'),view=document.getElementById('shiftwork');
+if(!source||!view||!source.dataset.url)return;
+let pending,loaded=false;
+function open(){if(loaded||pending||!view.classList.contains('active')||document.body.classList.contains('pin-locked'))return;
+const host=document.getElementById('spTop');if(host)host.textContent='جارٍ تحميل بيانات الورديات…';
+pending=fetch(source.dataset.url).then(r=>{if(!r.ok)throw Error(r.status);return r.text();}).then(text=>{
+JSON.parse(text);source.textContent=text;if(host)host.replaceChildren();window.ShiftPlan.refresh();loaded=true;
+}).catch(()=>{if(host){const retry=document.createElement('button');retry.type='button';retry.textContent='تعذر تحميل الورديات؛ أعد المحاولة';retry.onclick=open;host.replaceChildren(retry);}}).finally(()=>{pending=null;});}
+const observer=new MutationObserver(open);for(const el of [view,document.body])observer.observe(el,{attributes:true,attributeFilter:['class']});open();
+})();</script><style id="dashboardDensityStyle">
 /* Supplemental Today layout. Load after decision_layout.css and frontend_today.css.
    Only the command centre is affected; no data or control is hidden. */
 @media (min-width: 720px) {
@@ -20626,7 +20636,7 @@ window.NemowTrendPatterns = (() => {
 <style id="workspaceDeskStyle">
 /* Operations desk: navigation rail, bounded canvas and paired research sheets. */
 body.nemow-frontend {background:#e6ecee!important;color:#182d39}
-body.nemow-frontend > main {max-width:1440px!important;margin-inline:auto!important;padding:0!important}
+body.nemow-frontend > main {max-width:1920px!important;margin-inline:auto!important;padding:0!important}
 .nfs {--nfs-paper:#f1f4f4;--nfs-rail:#132d3a;--nfs-mint:#c3e9df;font-variant-numeric:tabular-nums}
 .nfs .nfs__main {min-width:0;max-width:100%;background:var(--nfs-paper)}
 .nfs .nfs__header {border-block-start:3px solid #078477!important}
@@ -20700,6 +20710,32 @@ body.nemow-frontend > main {max-width:1440px!important;margin-inline:auto!import
  .nfs #owner-command-center .occ-top-list{row-gap:3px!important}
 }
 
+/* Keep full ranked lists readable while using the empty width beside rows. */
+.nfs .desk-ranking{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;align-items:start}
+.nfs .desk-ranking>.barrow{min-width:0}
+.nfs :is(#delivery,#time) .view-explainer{line-height:1.5}
+.nfs :is(#delivery,#time) .view-explainer .reading-order{margin:5px 0!important}
+.nfs #daily-reports .dr-head{padding:10px 14px!important;min-height:0!important}
+.nfs #daily-reports .dr-head-top{align-items:center!important}
+.nfs #daily-reports .dr-head h2{font-size:16px!important}
+.nfs #daily-reports .dr-head p{margin:2px 0!important}
+.nfs #daily-reports .dr-fresh{margin-top:5px!important;padding-top:5px!important}
+.nfs #daily-reports .dr-custom:not([open]){min-height:0!important;padding:0!important}
+.nfs #daily-reports .dr-custom:not([open])>summary{min-height:40px!important;padding:8px 12px!important}
+@media(min-width:1100px){
+ .nfs #daily-reports.active{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:10px;align-items:start}
+ .nfs #daily-reports.active>*{grid-column:1/-1;min-width:0}
+ .nfs #daily-reports.active>.dr-controls{grid-column:1/-1}
+ .nfs #daily-reports.active>.dr-custom{grid-column:1/-1}
+ .nfs #daily-reports.active>.dr-verdict{grid-column:auto;grid-row:auto}
+ .nfs #daily-reports.active>.dr-kpis{grid-column:auto;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ .nfs #daily-reports.active>.dr-decide,.nfs #daily-reports.active>.dr-panels{grid-column:1/-1}
+ .nfs #daily-reports .dr-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 16px}
+ .nfs #daily-reports .dr-head-top{flex:1 1 400px}
+ .nfs #daily-reports .dr-fresh{flex:1 1 500px;border:0!important;margin:0!important;padding:0!important}
+}
+@media(max-width:600px){.nfs .desk-ranking{grid-template-columns:1fr}}
+
 </style>
 <script id="workspaceDeskScript">
 /* Organize existing nodes in place; the period router may replace whole views. */
@@ -20745,6 +20781,12 @@ body.nemow-frontend > main {max-width:1440px!important;margin-inline:auto!import
       details.className='desk-support'; summary.textContent='أداء المناديب وصحة الأسطول — عرض التفاصيل';
       support.dataset.deskGrouped='1'; support.before(details); details.append(summary,support);
     }
+    for (const panel of root.querySelectorAll('#time > .panel')) {
+      const rows = [...panel.children].filter(el => el.matches('.barrow'));
+      if (rows.length < 16 || panel.querySelector(':scope > .desk-ranking')) continue;
+      const ranking = document.createElement('div'); ranking.className = 'desk-ranking';
+      rows[0].before(ranking); ranking.append(...rows);
+    }
     for (const panel of root.querySelectorAll('#months > div.panel:not(.view-explainer)')) {
       const evidence = panel.nextElementSibling;
       if (!evidence?.matches('details.panel')) continue;
@@ -20777,14 +20819,4 @@ body.nemow-frontend > main {max-width:1440px!important;margin-inline:auto!import
 })();
 
 </script>
-<script id="deferredShiftLoader">(()=>{
-const source=document.getElementById('shiftPlanData'),view=document.getElementById('shiftwork');
-if(!source||!view||!source.dataset.url)return;
-let pending,loaded=false;
-function open(){if(loaded||pending||!view.classList.contains('active')||document.body.classList.contains('pin-locked'))return;
-const host=document.getElementById('spTop');if(host)host.textContent='جارٍ تحميل بيانات الورديات…';
-pending=fetch(source.dataset.url).then(r=>{if(!r.ok)throw Error(r.status);return r.text();}).then(text=>{
-JSON.parse(text);source.textContent=text;if(host)host.replaceChildren();window.ShiftPlan.refresh();loaded=true;
-}).catch(()=>{if(host){const retry=document.createElement('button');retry.type='button';retry.textContent='تعذر تحميل الورديات؛ أعد المحاولة';retry.onclick=open;host.replaceChildren(retry);}}).finally(()=>{pending=null;});}
-const observer=new MutationObserver(open);for(const el of [view,document.body])observer.observe(el,{attributes:true,attributeFilter:['class']});open();
-})();</script></body></html>
+</body></html>
