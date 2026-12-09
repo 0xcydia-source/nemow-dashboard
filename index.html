@@ -13192,19 +13192,38 @@ global.ShiftVehicleBoard={mount};
     clearTimeout(showTimer);clearTimeout(hideTimer);show(trigger,id,true);
     card.querySelector('[data-open-driver]').focus({preventScroll:true});
   });
-  function bind(){
+  var SCAN='td,th,li,span,bdi,strong';
+  var LINKED='[data-driver-hover],[data-driver],[data-open-driver]';
+  function collect(root, selector, out){
+    if(!root) return;
+    if(root.nodeType===1&&root.matches&&root.matches(selector)) out.push(root);
+    if(!root.querySelectorAll) return;
+    var found=root.querySelectorAll(selector);
+    for(var i=0;i<found.length;i++) out.push(found[i]);
+  }
+  function bindRoots(roots){
+    // Bind only the given subtrees (new nodes, or the active view after a swap).
+    // A whole-document sweep on every mutation batch made every tab switch scan
+    // 100k+ nodes; the payload work here is the same, the scope is not.
+    var scan=[], linked=[], i, el, id;
+    if(roots){ for(i=0;i<roots.length;i++) collect(roots[i], SCAN, scan); }
+    else collect(document, SCAN, scan);
     // Name-only cells that exist only after the page builds its own tables.
-    document.querySelectorAll('td,th,li,span,bdi,strong').forEach(function(el){
-      if(el.dataset.hoverCardBound==='1'||el.getAttribute('data-driver-hover')) return;
-      if(el.children.length>1) return;
-      var id=nameId(el.textContent);
-      if(!id||!cards[id]) return;
+    for(i=0;i<scan.length;i++){
+      el=scan[i];
+      if(el.dataset.hoverCardBound==='1'||el.getAttribute('data-driver-hover')) continue;
+      if(el.children.length>1) continue;
+      id=nameId(el.textContent);
+      if(!id||!cards[id]) continue;
       el.setAttribute('data-driver-hover', id);
-    });
-    document.querySelectorAll('[data-driver-hover],[data-driver],[data-open-driver]').forEach(function(el){
-      if(el.dataset.hoverCardBound==='1') return;
-      var id=idOf(el);
-      if(!id || !cards[id]) return;
+    }
+    if(roots){ for(i=0;i<roots.length;i++) collect(roots[i], LINKED, linked); }
+    else collect(document, LINKED, linked);
+    for(i=0;i<linked.length;i++){
+      el=linked[i];
+      if(el.dataset.hoverCardBound==='1') continue;
+      id=idOf(el);
+      if(!id || !cards[id]) continue;
       el.dataset.hoverCardBound='1';
       // A name drawn as plain text must be reachable without a pointer. A name
       // inside an already interactive element keeps that element's own affordance;
@@ -13236,15 +13255,17 @@ global.ShiftVehicleBoard={mount};
           inner.classList.add('dh-anchor-hit');
           bindOne(inner,id);
         }
-        return;
+        continue;
       }
       bound.set(el, id);
       el.setAttribute('data-driver-hit','1');
       el.classList.add('dh-anchor-hit');
       bindOne(el,id);
-    });
+    }
     if(open&&open.isConnected&&card.getAttribute('data-open')==='1') place(open);
   }
+  function bind(){ bindRoots(null); }
+
   function refresh(){
     // An applied range repaints the open card, and restores it when the card was
     // closed mid-read by the page's own reflow while its anchor still has focus.
@@ -13261,7 +13282,12 @@ global.ShiftVehicleBoard={mount};
     if(reopened&&document.hasFocus()) show(el, bound.get(el)||idOf(el), false);
   }
   bind();
-  document.addEventListener('dashboard-views-swapped', bind);
+  document.addEventListener('dashboard-views-swapped', function(){
+    // The swap replaces view content; bind the open screen only. Everything that
+    // arrives later is caught by the queued observer below.
+    var active=document.querySelector('.view.active');
+    bindRoots(active?[active]:null);
+  });
   document.addEventListener('nemow-driver-scope', refresh);
   window.addEventListener('resize', function(){ if(open) place(open); });
   // A scroll only matters when it takes the anchor out of view; hiding on every
@@ -13271,7 +13297,25 @@ global.ShiftVehicleBoard={mount};
     var r=open.getBoundingClientRect();
     if(r.bottom<0||r.top>window.innerHeight) hide();
   }, {passive:true});
-  if(window.MutationObserver) new MutationObserver(bind).observe(document.body,{childList:true,subtree:true});
+  // Queue added nodes and bind them once per burst. The old observer ran the
+  // whole-document bind on every mutation batch, so every chart, table and tab
+  // re-render re-scanned the page.
+  var pendingNodes=[], flushTimer=null;
+  function flushRoots(){
+    flushTimer=null;
+    var roots=pendingNodes, keep=[];
+    pendingNodes=[];
+    for(var i=0;i<roots.length;i++){ if(roots[i].isConnected) keep.push(roots[i]); }
+    if(keep.length) bindRoots(keep);
+  }
+  if(window.MutationObserver) new MutationObserver(function(mutations){
+    for(var i=0;i<mutations.length;i++){
+      var added=mutations[i].addedNodes;
+      for(var j=0;j<added.length;j++){ if(added[j].nodeType===1) pendingNodes.push(added[j]); }
+    }
+    if(!pendingNodes.length||flushTimer!==null) return;
+    flushTimer=setTimeout(flushRoots, 160);
+  }).observe(document.body,{childList:true,subtree:true});
 })();
 </script><script id="decisionLayoutScript">/* Compose existing, source-backed widgets; never calculate a competing KPI. */
 (function(){
@@ -14137,7 +14181,11 @@ window.NemowTrendPatterns = (() => {
   try { if (window.localStorage.getItem(key) === 'en') language = 'en'; } catch (_) { /* storage may be blocked */ }
   const originals = new WeakMap();
   const pending = new Set();
-  let observer, scheduled = false, button;
+  let observer, scheduled = false, button, observing = false;
+  // The page is authored in Arabic: until something has actually been swapped to
+  // English there is nothing to translate or restore, and walking 100k nodes on
+  // every mutation batch was pure cost. Track it instead of guessing.
+  let translatedOnce = false;
 
   // Table cells permit numeric-only templates; explicitly marked source values are never translated.
   // Options can contain names, so only known generic filter options are eligible.
@@ -14200,6 +14248,7 @@ window.NemowTrendPatterns = (() => {
     const match = /^(\s*)(.*?)(\s*)$/s.exec(record.source.replace(/[\u200e\u200f\u061c]/g, ''));
     const element = node.nodeType === 3 ? node.parentElement : node;
     const translated = language === 'en' && match && lookup(match[2], element);
+    if (translated) translatedOnce = true;
     const result = translated ? match[1] + translated + match[3] : record.source;
     record.output = result;
     if (value !== result) set(result);
@@ -14229,6 +14278,9 @@ window.NemowTrendPatterns = (() => {
   }
   function scan(root) {
     if (!root || !root.isConnected) return;
+    // Arabic is the source language: nothing is translated and no restores are
+    // pending, so the walk would only spend layout time on a no-op.
+    if (language === 'ar' && !translatedOnce) return;
     markReportTables(root);
     if (root.nodeType === 3) { translateText(root); return; }
     if (root.nodeType !== 1 && root.nodeType !== 9 && root.nodeType !== 11) return;
@@ -14263,9 +14315,26 @@ window.NemowTrendPatterns = (() => {
     language = next;
     try { window.localStorage.setItem(key, next); } catch (_) { /* session-only fallback */ }
     updateDirection();
-    scan(document.documentElement);
+    if (next === 'en') { scan(document.documentElement); connect(); }
+    else { disconnect(); scan(document.documentElement); }
     document.dispatchEvent(new window.CustomEvent('nemow-language-change', { detail: { language } }));
     return true;
+  }
+  function connect() {
+    if (!observer) observer = new window.MutationObserver(records => {
+      for (const record of records) {
+        if (record.type === 'childList') record.addedNodes.forEach(queue);
+        else queue(record.target);
+      }
+    });
+    if (!observing) {
+      observer.observe(document.documentElement,
+        { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: attributes });
+      observing = true;
+    }
+  }
+  function disconnect() {
+    if (observer && observing) { observer.disconnect(); observing = false; }
   }
   function start() {
     if (!document.body) return;
@@ -14275,14 +14344,7 @@ window.NemowTrendPatterns = (() => {
     button.addEventListener('click', () => setLanguage(language === 'ar' ? 'en' : 'ar'));
     document.body.insertBefore(button, document.body.firstChild);
     updateDirection();
-    scan(document.documentElement);
-    observer = new window.MutationObserver(records => {
-      for (const record of records) {
-        if (record.type === 'childList') record.addedNodes.forEach(queue);
-        else queue(record.target);
-      }
-    });
-    observer.observe(document.documentElement, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: attributes });
+    if (language === 'en') { scan(document.documentElement); connect(); }
   }
   window.NemowI18n = { setLanguage, getLanguage: () => language, translate: scan,
     lookup: (value, element) => typeof value === 'string' ? lookup(value, element || null) : null };
