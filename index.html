@@ -8554,6 +8554,8 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
   /* ---------- the tab panel ---------- */
   function mount(root, payload) {
     if (!root || !payload || !payload.riders) return;
+    if (root.dataset && root.dataset.salaryMounted === '1') return;
+    if (root.dataset) root.dataset.salaryMounted = '1';
     var month = payload.month || '';
     /* Name the month to the shared-backend mirror before anything renders: it
        needs to know which document to read, and it merges that copy into the
@@ -11791,6 +11793,8 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
     var root = document.getElementById('hr');
     var dataNode = document.getElementById('salaryData');
     if (!root || !dataNode) return;
+    if (root.dataset && root.dataset.hrMounted === '1') return;
+    if (root.dataset) root.dataset.hrMounted = '1';
     var payload;
     try { payload = JSON.parse(dataNode.textContent); } catch (e) { return; }
 
@@ -19856,6 +19860,20 @@ const observer=new MutationObserver(open);for(const el of [view,document.body])o
 
   function mount(root, payload) {
     if (!root) return false;
+    if (root.dataset && root.dataset.moneyMounted === '1') {
+      if (payload) {
+        var node = document.getElementById('salaryData');
+        if (!node) {
+          node = document.createElement('script');
+          node.id = 'salaryData'; node.type = 'application/json';
+          node.textContent = JSON.stringify(payload);
+          document.body.append(node);
+        }
+      }
+      render();
+      return true;
+    }
+    if (root.dataset) root.dataset.moneyMounted = '1';
     var host = root;
     if (!document.getElementById('moneyView')) {
       host = node('div');
