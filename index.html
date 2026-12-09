@@ -8021,6 +8021,12 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
     Object.keys(clean).forEach(function (k) {
       if (clean[k] === null) merged[k] = null;
     });
+    /* A reset leaves a tombstone. A new money edit must resurrect the record,
+       otherwise it merges into `deleted:true` and disappears on reload. */
+    if (Object.keys(merged).length) {
+      merged.deleted = null;
+      merged.deletedAt = null;
+    }
     if (Object.keys(merged).length) {
       global.PayrollClaim.setOverride(key, merged);
     } else {
@@ -11740,16 +11746,15 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
     root.append(summary);
     if (global.MoneyView && global.MoneyView.mount) {
       try { global.MoneyView.mount(summary, payload); } catch (e) {}
+      global.setTimeout(function () {
+        try { global.MoneyView.refresh(); } catch (e) {}
+      }, 1800);
     }
-
     var register = node('div');
     register.id = 'salarySheetHost';
     root.append(register);
     if (global.SalaryMonthUI && global.SalaryMonthUI.mount) {
       try { global.SalaryMonthUI.mount(register, payload); } catch (e) {}
-    }
-    if (global.MoneyView && global.MoneyView.refresh) {
-      try { global.MoneyView.refresh(); } catch (e) {}
     }
   }
 
@@ -18993,6 +18998,20 @@ const observer=new MutationObserver(open);for(const el of [view,document.body])o
 .mv-kpis {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0;
 }
+.mv-tabs {
+  display: flex; gap: 6px; margin: 14px 0 0; border-bottom: 2px solid var(--mv-line);
+}
+.mv-tab {
+  font: inherit; font-size: 14px; font-weight: 700; padding: 9px 22px 8px;
+  border: 1px solid transparent; border-bottom: 0; background: transparent;
+  color: #5b6b7d; cursor: pointer; border-radius: 9px 9px 0 0;
+}
+.mv-tab:hover { background: #f2f7fb; color: var(--mv-navy); }
+.mv-tab.is-active {
+  background: #fff; color: var(--mv-navy); border-color: var(--mv-line);
+  box-shadow: inset 0 3px 0 var(--mv-teal);
+}
+.mv-pane[hidden] { display: none !important; }
 .mv-kpi {
   background: #fff; border: 1px solid var(--mv-line); border-radius: 12px;
   padding: 11px 13px; min-height: 84px; display: grid; align-content: start; gap: 3px;
@@ -19104,7 +19123,7 @@ const observer=new MutationObserver(open);for(const el of [view,document.body])o
 (function (global) {
   'use strict';
 
-  var state = { query: '', live: {} };
+  var state = { query: '', live: {}, tab: 'salary' };
 
   function refreshLive() {
     state.live = {};
@@ -19251,6 +19270,44 @@ const observer=new MutationObserver(open);for(const el of [view,document.body])o
       ' · الفرق عن الفاتورة: ' + money(payload.deduction_evidence && payload.deduction_evidence.difference) +
       ' · لا يدخل الدفع أو الخصم.'));
     card.append(ref);
+    return card;
+  }
+
+  function invoiceTable(payload) {
+    var riders = (payload.riders || []).filter(function (r) { return (r.scope || 'rider') === 'rider'; });
+    var card = node('section', 'mv-card mv-table-card');
+    card.append(node('h3', null, 'المناديب — فاتورة المزود'));
+    card.append(node('p', 'mv-muted', 'الاستحقاق والمحتجز لكل مندوب من ورقة Rider LVL؛ لا أجر سلّم هنا.'));
+    var wrap = node('div', 'mv-tablewrap');
+    var table = node('table', 'mv-table');
+    var thead = node('thead'), htr = node('tr');
+    ['#', 'المندوب', 'الطلبات', 'صافي الفاتورة', 'المحتجز في الفاتورة', 'ملاحظة'].forEach(function (h) {
+      htr.append(node('th', h === 'المندوب' ? '' : 'mv-num', h));
+    });
+    thead.append(htr); table.append(thead);
+    var tbody = node('tbody');
+    riders.forEach(function (r, i) {
+      var tr = node('tr');
+      tr.append(node('td', 'mv-mono', String(i + 1)));
+      var name = node('td', 'mv-name');
+      name.append(node('span', null, r.name || r.rider_id));
+      name.append(node('small', null, String(r.rider_id) + (r.segment ? ' · ' + r.segment : '')));
+      tr.append(name);
+      tr.append(node('td', 'mv-num', whole(r.orders)));
+      tr.append(node('td', 'mv-num', money(invoiceNet(r))));
+      tr.append(node('td', 'mv-num', invoiceWithheld(r) === null ? '—' : money(invoiceWithheld(r))));
+      tr.append(node('td', 'mv-note', (r.invoice && r.invoice.orders !== null) ? 'من الفاتورة' : 'لا يظهر في الفاتورة'));
+      tbody.append(tr);
+    });
+    var total = node('tr', 'mv-total');
+    total.append(node('td', null, ''));
+    total.append(node('td', null, 'الإجمالي — 37 مندوباً'));
+    total.append(node('td', 'mv-num', whole(riders.reduce(function (a, r) { return a + Number(r.orders || 0); }, 0))));
+    total.append(node('td', 'mv-num', money(riders.reduce(function (a, r) { return a + invoiceNet(r); }, 0))));
+    total.append(node('td', 'mv-num', money(riders.reduce(function (a, r) { return a + (invoiceWithheld(r) || 0); }, 0))));
+    total.append(node('td', null, ''));
+    tbody.append(total);
+    table.append(tbody); wrap.append(table); card.append(wrap);
     return card;
   }
 
@@ -19433,24 +19490,53 @@ const observer=new MutationObserver(open);for(const el of [view,document.body])o
     var ded = drivers.reduce(function (a, r) { return a + salaryDeduction(r); }, 0);
     var net = drivers.reduce(function (a, r) { return a + salaryNet(r); }, 0);
     var coverage = Number(t.invoice_net || 0) - gross;
-    var kpis = node('div', 'mv-kpis');
-    kpis.append(kpi('إجمالي الفاتورة قبل الضريبة', money(inv.excl_vat), 'من ورقة Co LVL', 'navy'));
-    kpis.append(kpi('صافي استحقاق المناديب', money(t.invoice_net), 'أساس + مسافة + شريحة − غرامات', 'teal'));
-    kpis.append(kpi('المحتجز من المناديب', money(ded), 'من رصيد الفاتورة', 'red'));
-    kpis.append(kpi('إجمالي الأجور', money(gross), 'سلّم الأجر + البدل + الحد الأدنى', 'navy'));
-    kpis.append(kpi('صافي تحويل المناديب', money(net), 'الأجور − المحتجز', 'teal'));
-    kpis.append(kpi('تغطية الفاتورة للأجور', money(coverage), 'استحقاق الفاتورة − الأجور', 'gold'));
-    kpis.append(kpi('المناديب', whole(t.riders), 'بلا صفوف إدارية', ''));
-    kpis.append(kpi('الطلبات', whole(t.orders), 'الطلبات الرسمية', ''));
-    shell.append(kpis);
+    var tabBar = node('div', 'mv-tabs');
+    var invoiceBtn = node('button', 'mv-tab', 'الفاتورة');
+    var salaryBtn = node('button', 'mv-tab', 'الرواتب');
+    invoiceBtn.type = 'button'; salaryBtn.type = 'button';
+    tabBar.append(invoiceBtn, salaryBtn);
+    shell.append(tabBar);
 
+    var invoicePane = node('div', 'mv-pane');
+    invoicePane.id = 'mvInvoicePane';
+    var invoiceKpis = node('div', 'mv-kpis');
+    invoiceKpis.append(kpi('إجمالي الفاتورة قبل الضريبة', money(inv.excl_vat), 'من ورقة Co LVL', 'navy'));
+    invoiceKpis.append(kpi('صافي استحقاق المناديب', money(t.invoice_net), 'أساس + مسافة + شريحة − غرامات', 'teal'));
+    invoiceKpis.append(kpi('المحتجز في الفاتورة', money(ded), 'رصيد المناديب', 'red'));
+    invoiceKpis.append(kpi('تغطية الفاتورة للأجور', money(coverage), 'استحقاق الفاتورة − الأجور', 'gold'));
+    invoicePane.append(invoiceKpis);
     var grid = node('div', 'mv-two');
     grid.append(invoiceCard(payload));
     grid.append(bridgeCard(payload));
-    shell.append(grid);
+    invoicePane.append(grid);
+    invoicePane.append(invoiceTable(payload));
+    shell.append(invoicePane);
 
-    shell.append(driverTable(payload));
-    shell.append(charts(payload));
+    var salaryPane = node('div', 'mv-pane');
+    salaryPane.id = 'mvSalaryPane';
+    var salaryKpis = node('div', 'mv-kpis');
+    salaryKpis.append(kpi('إجمالي الأجور', money(gross), 'سلّم الأجر + البدل + الحد الأدنى', 'navy'));
+    salaryKpis.append(kpi('صافي تحويل المناديب', money(net), 'الأجور − المحتجز', 'teal'));
+    salaryKpis.append(kpi('المناديب', whole(t.riders), 'بلا صفوف إدارية', ''));
+    salaryKpis.append(kpi('الطلبات', whole(t.orders), 'الطلبات الرسمية', ''));
+    salaryPane.append(salaryKpis);
+    salaryPane.append(driverTable(payload));
+    salaryPane.append(charts(payload));
+    salaryPane.append(node('p', 'mv-muted', 'المسير الكامل القابل للتعديل أسفل هذا التحليل.'));
+    shell.append(salaryPane);
+
+    function showTab(name) {
+      state.tab = name === 'invoice' ? 'invoice' : 'salary';
+      invoicePane.hidden = state.tab !== 'invoice';
+      salaryPane.hidden = state.tab !== 'salary';
+      invoiceBtn.classList.toggle('is-active', state.tab === 'invoice');
+      salaryBtn.classList.toggle('is-active', state.tab === 'salary');
+      invoiceBtn.setAttribute('aria-pressed', String(state.tab === 'invoice'));
+      salaryBtn.setAttribute('aria-pressed', String(state.tab === 'salary'));
+    }
+    invoiceBtn.addEventListener('click', function () { showTab('invoice'); });
+    salaryBtn.addEventListener('click', function () { showTab('salary'); });
+    showTab(state.tab);
 
     var foot = node('footer', 'mv-footer');
     foot.append(node('span', null,
