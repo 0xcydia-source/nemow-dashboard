@@ -4739,6 +4739,27 @@ document.addEventListener('change',event=>{
   if(status)status.textContent='تعذّر تحميل الفترة؛ لم يتغير العرض.';
  });
 },true);
+// The published page carries every period's markup in one external asset. Fetch it
+// once the dashboard is unlocked and idle, so the first date-filter change does not
+// wait on the network; skip it on save-data or 2G connections.
+function warmPeriods(){
+ const path=document.getElementById('periodViews')?.dataset.url;
+ if(!path||periodCache||periodRequest)return;
+ loadPeriods(path).catch(()=>{});
+}
+function schedulePeriodWarm(){
+ const connection=navigator.connection;
+ if(connection&&(connection.saveData||/^(slow-)?2g$/.test(connection.effectiveType||'')))return;
+ const idle=window.requestIdleCallback?()=>requestIdleCallback(warmPeriods,{timeout:10000}):()=>setTimeout(warmPeriods,1500);
+ setTimeout(idle,6000);
+}
+(function(){
+ const gate=document.getElementById('pinGate');
+ if(gate&&!gate.hidden){
+  const watcher=new MutationObserver(()=>{if(gate.hidden){watcher.disconnect();schedulePeriodWarm();}});
+  watcher.observe(gate,{attributes:true,attributeFilter:['hidden']});
+ }else schedulePeriodWarm();
+})();
 let activeTab='overview',selectedDriver=document.getElementById('driverSelect').value;
 // One router, one published entry point: the four-tab shell opens leaves with the
 // same activate() the shipped rows use. Nothing else decides the active view.
@@ -11806,6 +11827,12 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
   var embedded = {};
   try { embedded = JSON.parse(node ? node.textContent : '{}') || {}; } catch (e) { embedded = {}; }
   var data = embedded, live = false, status = null, timer = null;
+  // The live gateway is the local partner-center server
+  // (tools/partner_center_live.py --serve), which publishes the app under /app/
+  // next to live/latest.json. The public site has no gateway: polling it there
+  // produced two 404s every two minutes and could never succeed, so the
+  // published page keeps its embedded snapshot and does not poll.
+  var gateway = /\/app\//.test(location.pathname) || /[?&]live=1(?:&|$)/.test(location.search);
 
   var LABEL = {
     working: 'يعمل', starting: 'بدء', ready: 'جاهز', available: 'متاح',
@@ -11920,7 +11947,7 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
   }
 
   function refresh() {
-    if (!window.fetch) return;
+    if (!window.fetch || !gateway) return;
     var dataJob = fetch('live/latest.json', { cache: 'no-store' }).then(function (r) {
       if (!r.ok) throw new Error('no gateway');
       return r.json();
@@ -11939,9 +11966,11 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
   }
 
   render();
-  refresh();
-  timer = setInterval(refresh, 120000);
-  if (timer && timer.unref) timer.unref();
+  if (gateway) {
+    refresh();
+    timer = setInterval(refresh, 120000);
+    if (timer && timer.unref) timer.unref();
+  }
 })();
 </script><script id="shiftPlanScript">/* Calendar-time vehicle dispatch board. No fabricated actual clock windows. */
 (function(global){
