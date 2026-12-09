@@ -9093,6 +9093,7 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
      * one record per rider and both surfaces show the same figures. */
     function rowEditor(riderId) {
       var key = String(riderId);
+      var saving = false;
       if (!global.document || !global.document.body) return null;
       var rider = persons.filter(function (r) { return String(r.rider_id) === key; })[0];
       if (!rider) return null;
@@ -9380,6 +9381,9 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
          keeps nothing pinned. A value equal to the rule is stored as null too,
          exactly as the inline cells do. */
       function save() {
+        if (saving) return;
+        saving = true;
+        try {
         var errText = '';
         var bad = null;
         function clearInvalid() {
@@ -9460,6 +9464,7 @@ function go(){for(const [id,mount] of [['kpi-compare',root=>window.KpiComparison
         close();
         announce();
         revealRow();
+        } finally { saving = false; }
       }
 
       function resetRow() {
