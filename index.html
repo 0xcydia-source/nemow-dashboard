@@ -10,14 +10,14 @@
 <script>(()=>{
 const form=document.getElementById('pinForm'),msg=document.getElementById('pinError'),field=document.getElementById('pinInput'),btn=form.querySelector('button'),progress=form.querySelector('progress');
 let pending;
-function load(){return pending ||= fetch('data/desk-d81041b5e02ccd83380f.bin').then(async r=>{if(!r.ok)throw Error('download');const data=await r.arrayBuffer();const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');if(hash!=='d81041b5e02ccd83380f6b63268d6c9828744d5a3559be18942b9b2cb1ea9d73')throw Error('integrity');return data;}).catch(()=>{pending=null;return null;});}
+function load(){return pending ||= fetch('data/desk-cf2e21983b9b8b558f59.bin').then(async r=>{if(!r.ok)throw Error('download');const data=await r.arrayBuffer();const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');if(hash!=='cf2e21983b9b8b558f596da95121ed83791f489e70e3d7ddf2035399f5a1bcca')throw Error('integrity');return data;}).catch(()=>{pending=null;return null;});}
 load();
 form.onsubmit=async e=>{e.preventDefault();if(btn.disabled)return;const code=field.value;btn.disabled=true;msg.value='';progress.hidden=false;btn.textContent='جارٍ فتح اللوحة…';
 try{
  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const secret=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
- const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes('7HVM4/KZT5umv7ufyBcbIw=='),iterations:600000,hash:'SHA-256'},secret,{name:'AES-GCM',length:256},false,['decrypt']);
- const preview=bytes('1krO6O0RGY4QFSAWEzTh+QfBYCLSSJ6rpKhx3feq8KdFZfaDyA0uIsym+aO7WOE7iMzkCrFpcjJN/a8Itdl2lhf5C0PEBi854rNqaYn3GPBgiMY/UpQpHbDKqnOGKHiRR40BawvrBandG3VJ7YPZDQ2e+WPFzz+dtpAuAmhjDQhlhudGnKcHCHRG5rLIz76VGXIWJjFNOv0fGfIeXB0pPtsSAeJcmaGpCpDSdIj+csFNjBs4GYlzW3MOHVfLfdZhFWvH1+c0MdHZup6En8GTkvNmJhBnT1hHs1htwi/y+S2Mq/Q4jIq05HBzfRF1FvTenGiKx2r3m4549Xt1Of6WU+chqu3yWuq5y4QX1J0DDWj8O0GBCbT0NnSbDK38GVs2adeH55t9aCve8ZmTSgXpNN+MZ/I9NNQZTlXklUfK243XlQ/WS5ixyx609wFgs2sjRpMxXoBzSv0DNvie4u5dWCb65WZdIPgqunvzihMl8+AHymy4O9O7aFln4oqN7F5URj9PW31rlI5MboFayMEBMehmpE+d2Jn7xqZ01Yd5ra1m8vVD/oqeQpNHETq+WT7TRbKaJVZKsqNls4tjH9FndmLAu71A/myMSb8DhqS4ZV8L0Q1+P0ugsNzrKy67m3IWeCVVAajN7IsJJpBxVIEAXb6M7IewYgn58hCiYO9JL61qaRRCXCfGFB5QGe7J3woq3MNoe6MYSAPkFbAK7Jm6NUQFvXNVNYWUhUeYgxkIOiy4OKZwk4EsJ4zxqlDA2KQCDubd7pyhKmyNZPmrTSDQt6yE9wcTE8ibfi82qdrE2VS/6QEB2wfy49mG1rfYQnVZJY2iRWKRG0T7PAg4AQ41IlGpbTZlcV4SiIHRMMBN3+Ii8KyDtCl+7YGKqDReFeEkWBoMcH+4bVoT3HcxDw/mnru2Dd2bRTxNueHazGQDyG/XYT7RKbJ05yYpF8q1h2/Sy6Ck5mwyuI8tzKAIxNo9IK4Fs0EqBESP5wMjKIteXR+ttUTOsieuOMt95cWnLLbqjONyMrQgFusFkYVEr9PsgjTB6QTgr9J4UY8EhQ==');
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes('0VXM4c7QxDJ8lA5LqtD8dA=='),iterations:600000,hash:'SHA-256'},secret,{name:'AES-GCM',length:256},false,['decrypt']);
+ const preview=bytes('eLzUiaKCQPHwTxSwZHGkYvQ+MQBnlOvNDPx8/nVVpa8RXuscUpK2S3cxgztLXAMA8XYIV8dDJHTjA9A3uy9+H09dSEXWPBZKXfj0tu+Jok0tFJldjS6zUzbaifOFgLKGtSvqsC+j6GtTYt+pAUzUWm8MwfzpxfJNfkUyTw5NWQret8xmqJQ8PnQSTz9dY7oOlbw0Ub3BFLJv8NYOyHGgUHb2XlxEFtoKTvqXj0G9ER4MPQYl1UIPFIfYpdQUSuI9uR9p9q54EZ5Bg6IO8eju6rf03eqEgZUgq6c2QPMTlzRPlBRL9CS+CWBjUnUiXsfeMlrfElGcHQGWXJFhksq/qvSnv+L+UoZNWyluRJ5ULct34RKVZygME/XA9LJlFVnBKh8/giJnZXzo3nDhQ6/YxZCyXxocfdrQLaNnB0CQ3uv+VOxPfSsRzpo84LwgOnQwcLvcYZU/zhFA5jJb2w4FyScGpc2Q0x+J4JReykBF/YROiNKGk94uz82zcgw/RnvKj+g9EZ1GeIaL8OttEGnevCDlRhTq+BC0aR3NphNXJXETmv/B4V+X6Mu+unHi6f03Cep51chfKUSbKsyE4ypL6agM//pc7PLv5n3YcYsCPvLod1fvtwNXhnIC/RfIcjo19Qj5Iz6udAhWUu4LMp5Q7UrgNiMy3DcXflb3AsT+XwtMtJOrGxrJbHQad5hzn2P06oBx85kR3OlKj/YL6WdXWCLBWP3zxuEnDWCq16f8QNgVXOtQfTf8uZ53G7x2vrjhjaeaYWi6XM86kJsltbJBzbPv92y/r+Ftk1KckKVOnpqujQwBo4rPsCszUSJXEjqXV0c7T8UyGx3zdag0/9gPlY0BP4Pybqp6zCRy3i3tJ3rs95Iqax7vbs8NuWgmYRAgRUfiJl+jgOw3l0RqstpAC4d1T9cAxPKtX+ph37ZyrnwxU30K5CVj5YO4g4bu8GFUQ94SwXJhjKPKJ76KMCxShgKCYpaHLfGnHseSJIRSe6eFO/c+R2olTtSmEoy4VjTVMRtBU5Pp++FiS6CH4arXnf94PSVESrGqwHzDEQ==');
  const values=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:preview.slice(0,12)},key,preview.slice(12))));
  const early=document.getElementById('early');early.replaceChildren();
  for(const [name,value] of values){const cell=document.createElement('div'),n=document.createElement('b');n.textContent=value;cell.append(name,n);early.append(cell);}
@@ -25,7 +25,9 @@ try{
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  const buf=await load();if(!buf)throw Error('download');
  const zipped=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(16,28)},key,buf.slice(28));
- const text=await new Response(new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+ const packed=await new Response(new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+ const [assets,body]=JSON.parse(packed);
+ const text=body.replace(/@@NEMOW_ASSET_(\d+)@@/g,(_,n)=>assets[n]);
  document.open();document.write(text);document.close();
  const enter=()=>{const p=document.getElementById('pinInput');if(p&&p!==field){p.value=code;document.getElementById('pinForm').requestSubmit();}};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',enter,{once:true});else enter();
