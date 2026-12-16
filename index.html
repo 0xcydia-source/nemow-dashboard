@@ -10,7 +10,7 @@
 const form=document.getElementById('pinForm'),msg=document.getElementById('pinError'),field=document.getElementById('pinInput'),btn=form.querySelector('button'),progress=form.querySelector('progress');
 let pending;
 function load(){return pending ||= fetch('data/desk-80870fe2c0a5aab97027.bin').then(async r=>{if(!r.ok)throw Error('download');const data=await r.arrayBuffer();const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');if(hash!=='80870fe2c0a5aab970277f44269a26b7655eb496af53745474ca2c65a6b2c3d6')throw Error('integrity');return data;}).catch(()=>{pending=null;return null;});}
-const releaseId='43a0427e5bd9c5f17230d9242072da58bacee8afefa9612a3d37583a4332a2f6';
+const releaseId='00efe390503ca824d8ff9ec7b38a24ec8e9d201e1a8a8597a87fedef39ac011c';
 async function latest(){
  const url=new URL('index.html',location.href);url.searchParams.set('fresh',Date.now());
  const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000)});
@@ -25,25 +25,14 @@ async function latest(){
 }
 let checkedAt=Date.now(),current=latest().catch(()=>false);
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
-function daily(){
- const view=document.createElement('section');view.id='recentOffice';
- view.style.cssText='width:100%;height:100svh;display:grid;grid-template-rows:auto 1fr;background:white';
- view.innerHTML=`<nav style="display:flex;align-items:center;gap:12px;padding:8px 12px;background:#f0f6f8;flex-wrap:wrap"><strong>التقرير اليومي · <bdi>2026-12-15</bdi></strong><a href="report-history.html" target="_blank" rel="noopener">سجل التقارير</a><button style="width:auto;margin-inline-start:auto;padding:0 18px">فتح لوحة العمليات</button></nav><iframe title="التقرير اليومي" style="border:0;width:100%;height:100%;min-height:0" src="reports/2026-12-15-e850a5768829.html"></iframe>`;
- const main=document.querySelector('main');main.style.display='none';document.body.append(view);
- return new Promise(resolve=>{view.querySelector('button').onclick=()=>{view.remove();main.style.display='';resolve()}});
-}
 form.onsubmit=async e=>{e.preventDefault();if(btn.disabled)return;const code=field.value;btn.disabled=true;msg.value='';progress.hidden=false;btn.textContent='جارٍ فتح اللوحة…';
  try{
  if((Date.now()-checkedAt>15000 || !await current) && !await latest())return;
  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const secret=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes('u2GXQO5qNq/+3si1FndfBQ=='),iterations:600000,hash:'SHA-256'},secret,{name:'AES-GCM',length:256},false,['decrypt']);
- const preview=bytes('UCmhmn4tHHDG7zOUB82mRVUGpVjJEmElHNJS3+IEkB5hr0jnI+UaNvdLDaQtFCPkmLU3T1BKW7e670AeFqDCulPip/NNYTXMK1aUF/S0foMcFR/6oysYNvBw8kTNaVo8P4r6pAPgULXpY0M8z9P/QS+qQdtCEr7slv5hVoKxauCnek2zvl/3u/OZLmkTCBisc85WuOu6O8J1rg7vAzBQZ4dyySQSApOveqNuPee7gVVcS+zdGqlJFuo0VOJzPPW819zPhlVke0NvbKMT/NnWXdnjg6qm/uAUzTzB0Vj1Yy/ZoAEosmZD51OdYgSmwC7DXRcV/9jfMSt9tsKjDEZegaADbKoQBFMlWdO1yBF7AyCsYZKKTPtCK6oXCF4scMe4NlZowggg4H/3g3JwZ++8b5yOksClv0kah7OwSfPkrN5yax1RW8Rtilv61rwmReTg2MRUrkIouaJIzxdqhvewNwKAuMzrvPuyBeSqagoNJBPzYNqcrzhDA6hRXWayUz2vmjLSEEN0oAlxF9/w1572hIpxgjmB8EfaMyRONGJ5M+gQ7r46uUtq4xJ81w+64AMqW5Wz1N7Jd41rKkuPZierlIvJskUG3cnIRe+sz6GVxr0ip58OZwZyCtwnvKtMDBCaGo/dZOj4mcNpbC+glib2i+KqBs709OyDuk9yWAG1XsY63OIhE66mHgiakGXoxDJl5nTyCB5g3/8OMHjsMaEDgVkUP3LybULWm+/Kgi0pQpI3m0BUulpWDarezm8EUnVnGZRI76a6j6Qw8Yf3gNt4Paynv5gk6munjetkns2B8XzLkbQ9ajXOHf1/aQkf4MqOcR7UqyfLf8HftWldtKij3qSg7uFB/HyzlOcQoZPHFMHzo8N4t0kXTbN0FoXDg8B/5dKKsKIr6qcgBUP51LuyywmiAyhhTDnAWvg4h1ZCvuY0Y8Wq+d2EmC43julfBmHzg2ty0JInghaflGJR1f/wP90H1nUlSQQs9aVrUvs/iJEi8CuP0doahsxNwGmP9JbGznrGBeVfW3idLWu9J2L6LXZ7JtCTR0z8k7Hc+gU=');
+ const preview=bytes('AHCc4DYbZVdCi8glKglGIhMk3VPLd9X/76Jsb7MEyy2/Da84Xkj52QSOjuYHWV9eKLCKW6Xy238cdzd268YPppt6xtYpHvke16FHikBG/Myxzrf31yc/1uAHWNrUz1sZtnq/jxrfYwpxVYbjL/IBZ5DzytXLci0KG53n6VsGaWwfHV0g4tYzS+sEEBEx6yG70yPSd/IEGEjAnNZdEA7Iz0wpaL9pV8RF9SIGfZX4vTgRlOnwTeglGo+iNphLxhhjxuwP5hCZWaQm/WHnCzDDNIaUiqZ5fhQ39D5MX7rEckJn9EKXZMaWgxp1dEpZYzPNKI72RjFN82Au3FnyUDGBAVwTgZjRGDeGPdMXhcyllpwokt8k42V4i+oqq4lAzPCRReSTytDjFidgqN17i7rZA787P6th13vy+cGNzGGFro2BqiaWcPS/2LIK+fJWaTPmrmBPofVF/vbyf7dMcwQcImiRn9+4Po+z82DcVTB8gmFjT48JwmPAyg8GOHRMAwn6cPqAeOu/L43mXJJmp6KqQrWwyOwW5F6fq1vt3ISHB7Q7m5V2GSSHO5yPkEfAACnkr77TL4rNP3kEmKPL14bxnWrLlFaJmlUPuE+eowi+E/6vqXCA70p/VEp+N2VbYktbPgf2iJI5Oax4f33fEW6siA1OqIFhlFJ3uOem0W+nnIKJY5OFoNeAyAL2vBVAoRANdH3+WkPtpHRcZzXrbVDanyEvlPCCDPc7nJDfqi+H3sveFBwslB/WOv0ceMnfGnH4lqlRKRCGJclE6WJiwWYIde98iwtpiMbCxWTHTyP3LxYYdPr33JUWYQBGwnfIfQi3cZ3QCX7uKOH30N+3OihW96jkvxOdG097+HTsTwbUjL23T0Kl3Z2Pp/Sio0+V86EGwqKZsjYyCAYqMZ4b+rFwefW/pB9PbUuUkY+Oz53zBLRJNimdRggWbkb4ZB2EHr9qvOyPYnJPSDfVHirKrp5ulUN6mpqnx2V2Wo9AgGVkS0mI572uwtV/06SSDhwHxVcEOGb9lKXjGxnvw72Wmz6PcvIqgndcLtqwb6GuJxw=');
  await crypto.subtle.decrypt({name:'AES-GCM',iv:preview.slice(0,12)},key,preview.slice(12));
- const params=new URLSearchParams(location.search);
- if(!location.hash && [...params.keys()].every(k=>['fresh','version'].includes(k))){
-   field.value='';await daily();if(!await latest())return;
- }
  form.classList.add('loading');msg.style.color='#105d70';msg.value='جارٍ فتح لوحة العمليات…';
  document.querySelector('footer').style.display='none';
  const buf=await load();if(!buf)throw Error('download');
