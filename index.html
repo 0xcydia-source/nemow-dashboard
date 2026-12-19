@@ -9,8 +9,8 @@
 <script>(()=>{
 const form=document.getElementById('pinForm'),msg=document.getElementById('pinError'),field=document.getElementById('pinInput'),btn=form.querySelector('button'),progress=form.querySelector('progress');
 let pending;
-function load(){return pending ||= fetch('data/desk-70608b4aed5aee617fbb.bin').then(async r=>{if(!r.ok)throw Error('download');const data=await r.arrayBuffer();const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');if(hash!=='70608b4aed5aee617fbb18c2b2d01f4e464605cbc42a6d7eaabef115a9e43091')throw Error('integrity');return data;}).catch(()=>{pending=null;return null;});}
-const releaseId='768ce47bd59f70b668a6591a6c12c83fa5aeefb7da4cf65cee7502acf8d4c565';
+function load(){return pending ||= fetch('data/desk-9179bd6a897b3cd0d9db.bin').then(async r=>{if(!r.ok)throw Error('download');const data=await r.arrayBuffer();const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');if(hash!=='9179bd6a897b3cd0d9db4fd8a9bf8a54dce44fc14c1c4b3b3b76a4ebec804835')throw Error('integrity');return data;}).catch(()=>{pending=null;return null;});}
+const releaseId='f5bb85f4355964130647ad3f14c10c9898361cf3b7a366b8d4f8bdacc10d7cf5';
 async function latest(){
  const url=new URL('index.html',location.href);url.searchParams.set('fresh',Date.now());
  const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000)});
@@ -23,15 +23,18 @@ async function latest(){
  }
  return true;
 }
+function wantsPrefetch(conn,reduced){try{if(conn&&(conn.saveData||conn.effectiveType==='slow-2g'||conn.effectiveType==='2g'))return false;}catch(_){return true;}try{if(reduced)return false;}catch(_){return true;}return true;}
+function canPrefetch(){try{const conn=(typeof navigator!=='undefined'&&navigator.connection)||null;let reduced=false;try{reduced=!!(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-data: reduce)').matches);}catch(_){reduced=false;}return wantsPrefetch(conn,reduced);}catch(_){return true;}}
 let checkedAt=Date.now(),current=latest().catch(()=>false);
+current.then(ok=>{if(ok&&canPrefetch())load();}).catch(()=>{});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 form.onsubmit=async e=>{e.preventDefault();if(btn.disabled)return;const code=field.value;btn.disabled=true;msg.value='';progress.hidden=false;btn.textContent='جارٍ فتح اللوحة…';
  try{
  if((Date.now()-checkedAt>15000 || !await current) && !await latest())return;
  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const secret=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
- const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes('1snG16Z56mkBRIlWcghOZg=='),iterations:600000,hash:'SHA-256'},secret,{name:'AES-GCM',length:256},false,['decrypt']);
- const preview=bytes('YAAUvTAzWLG9qSNTa+WwSGLQ0uEKkGILGzD+BZVCWdFpu3Azr1nM7Y+/hEb60u9ApMruLSnRMSmKliILqlvhAO9z9Sy7lfKK9AvCfoES1kjmtPWyWupRY+CZDAzLLorrLAde/UwMowG7Uqpgg3kPok0kcBA4n5vUxX5iMNJHWN3xWFg0B5p0qMrig+FwQTQWw3/QtNTj7ZOXSUE+HXxjcbbi6pB1wz2+XO7SU7hiERClCelbAK/G7EppCzr/V1t0MKsg0pN4vonlGGlfvtp+3SxvwN+ZBetUQB6uOSG5lYyRgd23OWdbC/O47584VxD72Gg75wI4n4nQKO18tU/EdOgWXt72sUpyGQ8bg2PKlZGqgRZF1SCQINzlNuBaVhw4t5Bd14bR2PiRqHlY4v4gV5+rDnz6vKuBsnIzV2TeM1J3dlxPtPkt3RCQEreEDJniHGbIQ3Gt1UQwjQxZ5rNh1cR/4ZnU2dFMVX/2Zwa9qXhYc9r32Uz4CZ1ePTn1fy2MK3csCFFYqXaFlra2VohFx2swziN0wdglF2jG75Ad6jvEuxetiQ3sS1+IdwXuF9TPR0v7oDdN3qRKEwJhDAZ0lh8xhLtV1SemkpEcgNhMUB4CuM/R+jKL+AFo4atFJzEDG1988BBe4Vbbs2XgNDafP6KqS2houjkWYwpDaFdYGANL2Ftod27G7q1Yc0x6AFzh/qtdOhb73bSTA4zXVkHFs8dZWikMM8URgtA2ck6DYSQzJ3epx6i6CbirXrgKjmyEaXUz/nznKT8yuADKuyOTT7liJkY7fHs7VLjd4pwJ6EFvOpSX+ywiTwtzFWPRtE39q5z5pDFGTmOsBX9JHac2eICr0GXyH8EvjDfjid9PNgFyT/78SWZPzZpX3SVzeyFkvSHlyk1G743YOQbuZ8Gd0gGNSmYdwgbjJ0C2qGrWZXFwhQGUyEY1iNxNpGr1LLl8plpx2EgN3aMv4Wz9r9mxTYnYmehPeUFjvxIqf8Y5CK0ZDPOlmiwUUURdG0GZjrJ2paHTVBRoHx7YvT3/gV6DizFeW7nCrVwafEQY9dZr');
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes('LCIsCJGSZYSpmpV8BhZNCQ=='),iterations:600000,hash:'SHA-256'},secret,{name:'AES-GCM',length:256},false,['decrypt']);
+ const preview=bytes('km85CPlyfxiDXRphK5yVG84ZWkH2AyZJn+akYS7QpXd4jMTG867hFG2IV+PKzCdKoAm6R4V5zVwScTyXfB6ksmYrNqCR7iELdt0t6SHC1zfhXv5mqrmWLIpuMRAguo7H3kdo9XHhvaC8lAX7MZEhnscxpEB0uxC09L3Q8v5c3/Ux4ZA9MuA/N+X5bJIGaRsSinsh8SPx9oHkxgpmyb/T80Evz9CJsZIcmnsUxcn29XLZ+9EWqpxK6RiMBSyW9OJ7pkvTtJ4WymoXmz56E2v/Jo54CNuenk8tw/21R4pFcqPwuE03ZiVuAE3K8IGiq5f8q2sJ0aZ3v7x//lPppqoncN/ILT1bo3l5t+LwDvqEhVZzCW8CoYH2pm0nOI+0BdGThD01BUzohvWIX7g4XUsBnA22PsfP73kvctKYOK0d7jdQiQmMgfZaG6wgCzA9CYBPxOs7lpuV66TJVNKScA2mlhKnF5z6ORAuoo2gi5Kd2sbAvC31i1X4l2HHy5S5oFpAvkgTqllzb+ZjqG8culzbcnvYo6xzXj+lof5y2wdtweDNw6nM1cp2NUvyRSIc1ijRU3G4KoGsmq9Bv1l/7gfb8o/zW19CZ5wrTHoSOn3NPCoxZtmJ2BMEaZOxu3wT4vtg+Qb3T+TafDQeBsQ9Yx8MvKNoLcf7tdq5oQln0urTStYZ8CAdR/ISjoQ3gcUtCwyHcuPw0qvHgK/IdrgvyFHKX4at5Jm5O2CPZZ2SZAOIAM5e0Z593U4nMQVkpVxBK+xfoeYdvqXIE4ckJc/ZcNiRyVoX9+pPimLDvuGiw9UTYl7XslvHm+iSl5g7Lgk1/iv7hG/JWvFT4gtcnEQb2kVAH5Z1XOoO5sR+8kBwD+9suyBIFDTfOXXACrF4LRmbyWMiycXHgIS8cclPC1cjIP5fnFxfs1ksHyZL2J1+L3ruFnMxmrP4Z6MEXooDiqS0W21TKhHAY+5xlSU19G5nI362AtLwV7Uadww+bPMAREZpb20/gqgqQ5DzCcSv/fVQfa5KP2TnQoLGcAqxhp9xmeO+LDkm2BnKUMfuDLFJFxnT');
  await crypto.subtle.decrypt({name:'AES-GCM',iv:preview.slice(0,12)},key,preview.slice(12));
  form.classList.add('loading');msg.style.color='#105d70';msg.value='جارٍ فتح لوحة العمليات…';
  document.querySelector('footer').style.display='none';
