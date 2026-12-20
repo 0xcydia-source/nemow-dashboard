@@ -9,8 +9,8 @@
 <script>(()=>{
 const form=document.getElementById('pinForm'),msg=document.getElementById('pinError'),field=document.getElementById('pinInput'),btn=form.querySelector('button'),progress=form.querySelector('progress');
 let pending;
-function load(){return pending ||= fetch('data/desk-9179bd6a897b3cd0d9db.bin').then(async r=>{if(!r.ok)throw Error('download');const data=await r.arrayBuffer();const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');if(hash!=='9179bd6a897b3cd0d9db4fd8a9bf8a54dce44fc14c1c4b3b3b76a4ebec804835')throw Error('integrity');return data;}).catch(()=>{pending=null;return null;});}
-const releaseId='f5bb85f4355964130647ad3f14c10c9898361cf3b7a366b8d4f8bdacc10d7cf5';
+function load(){return pending ||= fetch('data/desk-c6bed7b7e2d95bf8b041.bin').then(async r=>{if(!r.ok)throw Error('download');const data=await r.arrayBuffer();const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');if(hash!=='c6bed7b7e2d95bf8b0417df95de557191f7ecfdc0afd8d4c3bfc9af528f4ef81')throw Error('integrity');return data;}).catch(()=>{pending=null;return null;});}
+const releaseId='6287d5d7a684a50a1b835524e0f6c1c4df69aa7e911f6199367d0858dfad7ac5';
 async function latest(){
  const url=new URL('index.html',location.href);url.searchParams.set('fresh',Date.now());
  const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000)});
@@ -21,7 +21,7 @@ async function latest(){
    const target=new URL('index.html',location.href);target.search=location.search;target.hash=location.hash;target.searchParams.delete('version');target.searchParams.set('fresh',Date.now());
    location.replace(target);return false;
  }
- return true;
+ checkedAt=Date.now();return true;
 }
 function wantsPrefetch(conn,reduced){try{if(conn&&(conn.saveData||conn.effectiveType==='slow-2g'||conn.effectiveType==='2g'))return false;}catch(_){return true;}try{if(reduced)return false;}catch(_){return true;}return true;}
 function canPrefetch(){try{const conn=(typeof navigator!=='undefined'&&navigator.connection)||null;let reduced=false;try{reduced=!!(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-data: reduce)').matches);}catch(_){reduced=false;}return wantsPrefetch(conn,reduced);}catch(_){return true;}}
@@ -33,8 +33,8 @@ form.onsubmit=async e=>{e.preventDefault();if(btn.disabled)return;const code=fie
  if((Date.now()-checkedAt>15000 || !await current) && !await latest())return;
  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const secret=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
- const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes('LCIsCJGSZYSpmpV8BhZNCQ=='),iterations:600000,hash:'SHA-256'},secret,{name:'AES-GCM',length:256},false,['decrypt']);
- const preview=bytes('km85CPlyfxiDXRphK5yVG84ZWkH2AyZJn+akYS7QpXd4jMTG867hFG2IV+PKzCdKoAm6R4V5zVwScTyXfB6ksmYrNqCR7iELdt0t6SHC1zfhXv5mqrmWLIpuMRAguo7H3kdo9XHhvaC8lAX7MZEhnscxpEB0uxC09L3Q8v5c3/Ux4ZA9MuA/N+X5bJIGaRsSinsh8SPx9oHkxgpmyb/T80Evz9CJsZIcmnsUxcn29XLZ+9EWqpxK6RiMBSyW9OJ7pkvTtJ4WymoXmz56E2v/Jo54CNuenk8tw/21R4pFcqPwuE03ZiVuAE3K8IGiq5f8q2sJ0aZ3v7x//lPppqoncN/ILT1bo3l5t+LwDvqEhVZzCW8CoYH2pm0nOI+0BdGThD01BUzohvWIX7g4XUsBnA22PsfP73kvctKYOK0d7jdQiQmMgfZaG6wgCzA9CYBPxOs7lpuV66TJVNKScA2mlhKnF5z6ORAuoo2gi5Kd2sbAvC31i1X4l2HHy5S5oFpAvkgTqllzb+ZjqG8culzbcnvYo6xzXj+lof5y2wdtweDNw6nM1cp2NUvyRSIc1ijRU3G4KoGsmq9Bv1l/7gfb8o/zW19CZ5wrTHoSOn3NPCoxZtmJ2BMEaZOxu3wT4vtg+Qb3T+TafDQeBsQ9Yx8MvKNoLcf7tdq5oQln0urTStYZ8CAdR/ISjoQ3gcUtCwyHcuPw0qvHgK/IdrgvyFHKX4at5Jm5O2CPZZ2SZAOIAM5e0Z593U4nMQVkpVxBK+xfoeYdvqXIE4ckJc/ZcNiRyVoX9+pPimLDvuGiw9UTYl7XslvHm+iSl5g7Lgk1/iv7hG/JWvFT4gtcnEQb2kVAH5Z1XOoO5sR+8kBwD+9suyBIFDTfOXXACrF4LRmbyWMiycXHgIS8cclPC1cjIP5fnFxfs1ksHyZL2J1+L3ruFnMxmrP4Z6MEXooDiqS0W21TKhHAY+5xlSU19G5nI362AtLwV7Uadww+bPMAREZpb20/gqgqQ5DzCcSv/fVQfa5KP2TnQoLGcAqxhp9xmeO+LDkm2BnKUMfuDLFJFxnT');
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes('ruaCp5v3fh4YMPsO30reZA=='),iterations:600000,hash:'SHA-256'},secret,{name:'AES-GCM',length:256},false,['decrypt']);
+ const preview=bytes('5WOslprlMrpbWyI2czyKtNBjVm0xMnXhbHhQpGepFsMOOp/hDAiX+cm+iig5BKcwqsL+6lv5wArLVyQ6mpgpUFzIWfA2ZbnZ0Qen52McQ020zv/6VnBPTEFm0x063LM4omPR8vYOt3daDdmQV91jIMoIoBUXPr9mR7c5vF2OWg1DLZ9zN/g0paUWTmZ/IKiOgxue5P2l6IbNR1uq4ESE/jJrLXO/MZuT5YdKI3SCXEkmj+3uboXFGVp060e2ONcnVQdXfKF64+pPqO20seXTJ2qd7r5s5MfN1fnQVIdULF5cQbr9BQJodMbkJzbktowPVtcxzVGzuwYFhHI6fF1V48v/WvHtyeVOHrErCjsNTGSzqHnAvDztcNNTDv9PAkzLxqzgsUP50Znutq0n+pTM6Baj4lhiXle9/xTtSau+2C/SHlDVHsNo+eRkGtNc+LorVv6H3DWylL33jOZxQB22lwtLk4WObbYHVVCv8i6n5uf0wRj5QoGUJDL02haOgC3ACVQlHd4xtaN+vT+oH8tFo5MCO1BHmF+1vlSKhMSOX+35MkL5LJqZ8p80Tk0P1jZI7B/NQlK67TvWY7ub+V4/yIxbrmxoMAKXGoGspgge5jQyzB1kSxkLyBngv4AIPvYrwXU9yLNulFggfik4sY3azVN8mwMUHApVOMg3/Aph/nPBSseNrD5XIHw7KlRkjKg6QDvGavPjIkVa+BdlAE6fHmOvIovYdx/+oGI2iMYOPrhkiSm8a3LJ5FsmXJsVGy8J7YunoSiQWFhtZ9sV2DmX6nb6AhLnF3Ys4xp1gKiFzMpJDpdV0gd2LG7Kboc+R/PZyC8+dTBDqZNU9pEs94q7xA2OOgHBoL6SR8/YliQrS5GugL1BENHraupKMss1C8i2xnWIAeyQHtv/uNewvPIulG4r3lklvDvShKBelm0+20IOCTifTCYqHb+IlYC8KNy3F6UBSKhUcFHtpij9pXy3hwr6HeGZK/VRE6NEA0OGZFsBK2WAfAWMwDh3lR7xh+NP201BvwadZaiYNKvuulDQZDfW2srFZnd0fJmKhBEz');
  await crypto.subtle.decrypt({name:'AES-GCM',iv:preview.slice(0,12)},key,preview.slice(12));
  form.classList.add('loading');msg.style.color='#105d70';msg.value='جارٍ فتح لوحة العمليات…';
  document.querySelector('footer').style.display='none';
@@ -46,10 +46,12 @@ form.onsubmit=async e=>{e.preventDefault();if(btn.disabled)return;const code=fie
   const guard='<style id="nwLoading">html{background:#0c2942!important}html body{visibility:hidden!important}html body>*{visibility:hidden!important}html:after{content:"جارٍ فتح لوحة العمليات…";position:fixed;inset:0;display:grid;place-content:center;background:#0c2942;color:white;font:600 17px Tahoma,Arial;z-index:2147483647}</style>';
   document.open();document.write(text.replace('<head>','<head>'+guard));document.close();
   const boardReady=()=>document.body.dataset.board18Ready==='1'||document.body.dataset.board18Failed==='1';
-  const ready=()=>{if(document.body.hasAttribute('data-cn-armed')&&document.querySelectorAll('#compactNav [id^="cn-tab-"]').length>=6&&document.querySelector('#pinGate')?.hidden&&document.querySelector('.nfs__nav')&&boardReady()){document.getElementById('nwLoading')?.remove();observer.disconnect();clearTimeout(timer)}};
+  const checkReady=()=>{if(document.body.hasAttribute('data-cn-armed')&&document.querySelectorAll('#compactNav [id^="cn-tab-"]').length>=6&&document.querySelector('#pinGate')?.hidden&&document.querySelector('.nfs__nav')&&boardReady()){document.getElementById('nwLoading')?.remove();observer.disconnect();clearTimeout(timer)}};
+  let readyQueued=false;
+  const ready=()=>{if(readyQueued)return;readyQueued=true;setTimeout(()=>{readyQueued=false;checkReady()},0)};
   const observer=new MutationObserver(ready);observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','data-page','hidden','data-board18-ready','data-board18-failed']});
   const timer=setTimeout(()=>{observer.disconnect();if(document.getElementById('nwLoading')){const retry=document.createElement('button');retry.textContent='تعذر فتح اللوحة · إعادة المحاولة';retry.style.cssText='visibility:visible!important;position:fixed;top:60%;left:10%;width:80%;z-index:2147483647';retry.onclick=()=>location.reload();document.getElementById('nwLoading').textContent+='html:after{content:"نمو للتوصيل";z-index:2147483646}';document.body.append(retry)}},20000);
-  ready();
+  checkReady();
  const enter=()=>{const p=document.getElementById('pinInput');if(p&&p!==field){p.value=code;document.getElementById('pinForm').requestSubmit();}};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',enter,{once:true});else enter();
 }catch(err){form.classList.remove('loading');msg.style.color='';msg.value=err.name==='OperationError'?'رمز الدخول غير صحيح.':'تعذّر تحميل اللوحة. أعد المحاولة.';btn.disabled=false;progress.hidden=true;btn.textContent='دخول';field.value='';field.focus();}};
