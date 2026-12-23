@@ -9,7 +9,7 @@
 <script>(()=>{
 const form=document.getElementById('pinForm'),msg=document.getElementById('pinError'),field=document.getElementById('pinInput'),btn=form.querySelector('button'),progress=form.querySelector('progress');
 let pending;
-const assetUrl='data/desk-270c47f6c1ce0d8074f9.bin',assetSize=3932809,assetDigest='270c47f6c1ce0d8074f9b44f935010e7d20456b3fa32979484f6f11b5b46ac3d';
+const assetUrl='data/desk-11fb58090c085032b9dc.bin',assetSize=3933551,assetDigest='11fb58090c085032b9dcde624eca585828035f90eede664f40e0f048589dcf31';
 const dailyAsset='data/legacy-daily-ae2c736fb7726efdc5403f5d8a41cd307323ae4fbcd8990f1e1b4aeeb2584573.js';
 function prefetchDaily(){
  if(dailyAsset.startsWith('data/legacy-daily-')&&canPrefetch()&&!document.getElementById('dailyPreload')){
@@ -39,7 +39,7 @@ async function fetchAsset(){
  const response=await fetch(assetUrl);if(!response.ok)throw Error('download');return response.arrayBuffer();
 }
 function load(){return pending ||= fetchAsset().then(async data=>{const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');if(hash!==assetDigest)throw Error('integrity');return data;}).catch(()=>{pending=null;return null;});}
-const releaseId='5f907c6964b406b6dbcca1a4ae286180f2743ed8669013ff8e7b626819159a0a';
+const releaseId='5470e97c68dfd6bcd5c7c518486134d1b5cc4544408e2c5166497989c1f8fbb4';
 async function latest(){
  const url=new URL('index.html',location.href);url.searchParams.set('fresh',Date.now());
  const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000)});
@@ -64,8 +64,8 @@ form.onsubmit=async e=>{e.preventDefault();if(btn.disabled)return;const code=fie
  if((Date.now()-checkedAt>15000 || !await current) && !await latest())return;
  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const secret=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
- const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes('pni898gpKmBbcK3b1zpL4A=='),iterations:600000,hash:'SHA-256'},secret,{name:'AES-GCM',length:256},false,['decrypt']);
- const preview=bytes('jBWHDeiYgaWtBjrcKfFq/FxM0WYA5SYnynuHVwgHFjUW3fbpwjPEn8K5NHzeb4pXd2kNAPuvCzZ9Mxtw5xA+xjzpxKAC5RvAWlLc7K8sOKEELYIwZkcNC6vANtCpedJ9pV6e87S/S5syOqDRVu+/DuCFzfI2/CY7upMnBsyCoHukFjLaxCg6NodGQHgoEVeGJaTP4f8pQj0J5hOx/+7On83QcOeaWZsxK23y/E/9sBRl/qFw9C1HhhKuK1G98fQRfJAV5/Dx+tcSfmw3XRL6qj+x5hUcWcH0/e5injHdE/neh8ojFGrdelXbUgbzuAdf3aN1ITdgzcx/Um7B2VZZNYpFiS16BhHhpUbFLUsFEhMGUCouoWRjEKbEAK/lY39Tb1+pH2ySUFkhFzFx4yzurCwfV2BgeK74k/I2fvfsJJmWdn6bdY9pt0VH2tBZFvq8owXH8ut002bbr96pOS/9rmNwm2WybGQSNUtBgHKg/K6BF8WL8YfyQiF9ZyubtWlv3wYMRbzfMBP0l8U6unAjiiDpDZJsaQw0PKnx3XRehk1N5JNDes2Xmy6mamiamPof/3eG1ibtBv1979TXaWRDhbHMldU97Z9kdzxeYeg6zhuQFR522hZ0BwcQyeK04lWktYtcpyc1zV+OW+df4GY2fGCCwVUshVyWq/dkkThmI1/y/Naye74wRvV+MOyr58+y6u18gTgltBEKVgznQlLC7iaiu85XJuVcMLuIyBG3q3k0A3Bw3NW2o1zL+9MBxekxbYYjYfIm3/joNqdXyj1CpFp3cVt6tlnjTSPyhY/4a55VlBQzIF7ylU2tR/Vkk2uGR8Hsq4HKR+WfmSIuMT37mxOAzYepgD15gvAqGM5znHi8Olk/i2yfekFQbrU/U5embmBTHFxCD+J1MBRYpd5ocyaZewtyjD7YmrT+647VbhN/e0Cwl+XCR0uPo+JmKILNML7QvkAWWOGwkia3MuOBg0OZ/4ZOMyj15dfIB+96UrPah4eXQUA1gKteOjK0GrBVMjGLnQQ6ISsi2JC4pPSmsilCxQ4WXBLfRph1YvbI1w==');
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes('/gwf9S4jijCsq7qZM/n1+g=='),iterations:600000,hash:'SHA-256'},secret,{name:'AES-GCM',length:256},false,['decrypt']);
+ const preview=bytes('TmONs8OtgodizFBUru/QUVt6nq3Z3aiTvXL9hbjc+TDRn+n0mBU4492LGLhUwWgFLeUXcm0WVw2Spza7cK9MaGw8kVXeq1qg5fbN9tsB8hANrqhG0KBbNNWfLJRCTNesyho1OJMufMGFj1C5Lg06xb+pMO88qxaTw5/5H8ENsTX4CV+FIZz3N0zBcHXEWxpmrpAK4KGLf02bQsYhhhF8tInmOEz5I5227UehMRvKTKYVxMaOsHJvifa89H7RdZRkO69a19yVW6A7+gwx+yYzjgut7HSwgb5E8FzEpc3Zsc1ny20JMkyjopXX115Z7ZwD93WrHs2lElgT+21tqe+JjCZkmnafCzMwoBJ6ZaSr2lFpNFqsnsjeV+q4O4hXifppz9HI3x36b+vossJFlc242AOyFG6dV7QfokpymRvlnFk4LUklboCPMhFjoc7nxMCSZpSDltFprMLluuEzesg6zqzaS5lgCSCAnJCAKqFG3VC8Oi3mOuL4QUJwYPSDyBAT41F/+flTAhQCqAih5a5sHLnbu95LT9oFgDa/t2MOaPSwHny9yn3U5gOAZ07W4z6X9MWbbubghZhptf1Lpd4J0mwMUMl3JEILsD6+RigCAflu9uEqFn5vyWoIHWn2AyzgwECM2bp5j4Z5/GSBLbjwvZtANgM1j23J158k47NKdrLjKFU7QcRiJH4McHZFixC0oUytaqNzpPUhAthjD04ZMTv+TOL0jpvqNlEbVxwKxuHY2AZji9g0rBMcDeen86ryW3H+naXDuJKgWhy3GUAwCYUA5fzGmxkTXqvs384Dxqptfk2UCVF9ymBCi51hqhij2JrFoQaz8L5clyeC2oN/YUa5Irk/y6Ktsg880mmNE+73ypdAkCbk8bZ225hgBNnLKX3LGXtvyDLl4qGsHZ6+wBHOAISusfHdEjTMpiHymU5waO6z90YNH6GGE2FEI+1qFVDtK1rL/bUelDPPzyAqkr25kvtqWqoIWNbLlpjZScndiVHf2kXfkiPhOfKg5DIX7TBSC14DjS7oiVxa+SNKikhml6fo7O/PzE7GJ0Udsg==');
  await crypto.subtle.decrypt({name:'AES-GCM',iv:preview.slice(0,12)},key,preview.slice(12));
  form.classList.add('loading');msg.style.color='#105d70';msg.value='جارٍ فتح لوحة العمليات…';
  document.querySelector('footer').style.display='none';
