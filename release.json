@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "date": "2026-12-26",
+  "data_through": "2026-12-26",
+  "base_commit": "724b907b05edc0c1c2b188197a723b22b6ef037a",
+  "release_id": "4176752c8e9f",
+  "asset": "data/desk-4176752c8e9fd3604c7b.bin",
+  "asset_sha256": "4176752c8e9fd3604c7b77dcccd79b4bdf3a2e95843f4463b847d3302d17c57b",
+  "page_sha256": "872a7113f347de2f9788a5c0247658824e59faa544443c5c5a3dcb19811a83a6",
+  "report": "reports/2026-12-26-0e9255dc0245.html",
+  "report_sha256": "419c313285d6d7eecaf5b83f744861602815521501ab98ed93f759828f97b3b7"
+}
