@@ -1,7 +1,7 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>نمو للتوصيل | لوحة العمليات</title>
 <style>*{box-sizing:border-box}body{background:#0c2942;color:#102f49;display:grid;place-items:center;min-height:100svh;margin:0;font:15px/1.6 Tahoma,Arial,sans-serif}main{width:min(92vw,390px);background:white;border-radius:12px;overflow:hidden}header{padding:20px 24px;background:#f0f6f8;border-bottom:1px solid #dde7ec}h1{margin:0;font-size:21px}header span{font-size:13px;color:#436174}form{display:grid;padding:24px;gap:10px}input,button{font:inherit;border:1px solid #90aab9;border-radius:6px;height:46px;width:100%}input{text-align:center;letter-spacing:.35em;font-size:20px}button{background:#006f70;color:white;font-weight:700;cursor:pointer;border:none}button:disabled{opacity:.65;cursor:wait}output{font-size:13px;color:#9a331e}footer{display:flex;justify-content:space-between;padding:0 24px 18px;gap:6px}a{color:#105d70;font-size:13px}progress{width:100%;accent-color:#008579}</style></head>
-<body><main><header><h1>نمو للتوصيل</h1><span>لوحة العمليات · بيانات حتى <bdi>2026-12-26</bdi> · إصدار <bdi>4176752c8e9f</bdi></span></header>
+<body><main><header><h1>نمو للتوصيل</h1><span>لوحة العمليات · بيانات حتى <bdi>2026-12-26</bdi> · إصدار <bdi>2656abbd127a</bdi></span></header>
 <form id="pinForm"><label for="pinInput">رمز الدخول</label><input type="password" id="pinInput" inputmode="numeric" autocomplete="current-password" required autofocus><button>دخول</button><progress hidden></progress><output id="pinError" aria-live="polite"></output></form>
 <style>body:has(form.loading) main{visibility:hidden}body:has(form.loading):after{content:"جارٍ فتح لوحة العمليات…";position:fixed;inset:0;display:grid;place-content:center;background:#0c2942;color:white;font:600 17px Tahoma,Arial;z-index:2147483647}form.loading :is(input,label,button){display:none}</style>
 <footer><a href="?openReport=2026-12-26">التقرير اليومي داخل اللوحة</a><a href="report-history.html" target="_blank" rel="noopener">سجل التقارير</a></footer></main>
@@ -9,7 +9,7 @@
 <script>(()=>{
 const form=document.getElementById('pinForm'),msg=document.getElementById('pinError'),field=document.getElementById('pinInput'),btn=form.querySelector('button'),progress=form.querySelector('progress');
 let pending;
-const assetUrl='data/desk-4176752c8e9fd3604c7b.bin',assetSize=3978186,assetDigest='4176752c8e9fd3604c7b77dcccd79b4bdf3a2e95843f4463b847d3302d17c57b';
+const assetUrl='data/desk-2656abbd127a5cb5c840.bin',assetSize=3978533,assetDigest='2656abbd127a5cb5c840258a559c9435c4347e8f054746a30057cfedf333828c';
 const dailyAsset='data/legacy-daily-7472343f8e32c82001b29427a81d3e3a21a86e8ae9f63533b30c6e6076f32e7f.js';
 function prefetchDaily(){
  if(dailyAsset.startsWith('data/legacy-daily-')&&canPrefetch()&&!document.getElementById('dailyPreload')){
@@ -39,7 +39,7 @@ async function fetchAsset(){
  const response=await fetch(assetUrl);if(!response.ok)throw Error('download');return response.arrayBuffer();
 }
 function load(){return pending ||= fetchAsset().then(async data=>{const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');if(hash!==assetDigest)throw Error('integrity');return data;}).catch(()=>{pending=null;return null;});}
-const releaseId='fc8cd9fa97bcac4a77320c710d899f4a44c6b615c2f6edff1dbc1a8080034c09';
+const releaseId='674ea89b8152b0d964ecb15fc14d1d843291c53a14817be18abcb8264c8d423f';
 async function latest(){
  const url=new URL('index.html',location.href);url.searchParams.set('fresh',Date.now());
  const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000)});
@@ -64,8 +64,8 @@ form.onsubmit=async e=>{e.preventDefault();if(btn.disabled)return;const code=fie
  if((Date.now()-checkedAt>15000 || !await current) && !await latest())return;
  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
  const secret=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
- const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes('4qUH5SgzbHkwnCibFV0WQw=='),iterations:600000,hash:'SHA-256'},secret,{name:'AES-GCM',length:256},false,['decrypt']);
- const preview=bytes('DTFW5xcoGW99SV1fSUr+uivADUAKU9wgdTg7ILpn2Cu3x/WBKpGJ8U8kIQTpbEMqatCxD2D8uFEth6DcanxATYdEO5ROzSPGmm0apQmnsUhxTdREsWYP96s=');
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes('iUs5CS35SBWheNrlqi7Gpw=='),iterations:600000,hash:'SHA-256'},secret,{name:'AES-GCM',length:256},false,['decrypt']);
+ const preview=bytes('IlkAZjWE8T+uKb3YPCTkZXwGN5OOARLdefsWTAW61n0wrSulwoQj3HuFiOtMnwhqQKqmOU/jqnx3t8JIF1oe3HXqmxylKt5ZBv/SIhfO5+7po2CK++Az8R8=');
  await crypto.subtle.decrypt({name:'AES-GCM',iv:preview.slice(0,12)},key,preview.slice(12));
  form.classList.add('loading');msg.style.color='#105d70';msg.value='جارٍ فتح لوحة العمليات…';
  document.querySelector('footer').style.display='none';
