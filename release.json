@@ -2,11 +2,11 @@
   "version": 1,
   "date": "2026-12-26",
   "data_through": "2026-12-26",
-  "base_commit": "b9d45da4f653853d3c99a8f5a00ed7000b53212a",
-  "release_id": "9adb741f5cfc",
-  "asset": "data/desk-9adb741f5cfc869fc8fd.bin",
-  "asset_sha256": "9adb741f5cfc869fc8fd8cad19b2540307081df433f32316ef886bd9ddf159de",
-  "page_sha256": "a45da314e4653e4bcf16ed3adde6a247d6ba3d7c756bf1cfbfc73d2e21ec7883",
+  "base_commit": "2b3ac9301bda19b06741814887961c7f4721f751",
+  "release_id": "2b535f4a29fc",
+  "asset": "data/desk-2b535f4a29fc538840ec.bin",
+  "asset_sha256": "2b535f4a29fc538840ec7cd5fcf181d15fcd21fb4821aab2f51092955a575514",
+  "page_sha256": "df9b11f2acd4ae2139d736e8aedb8534cc925b66bd6a46642ef353cc565d36f6",
   "report": "reports/2026-12-26-0e9255dc0245.html",
   "report_sha256": "419c313285d6d7eecaf5b83f744861602815521501ab98ed93f759828f97b3b7"
 }
